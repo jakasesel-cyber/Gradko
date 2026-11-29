@@ -29,6 +29,17 @@ interface AggregatedMaterial {
   totalQuantity: number;
 }
 
+interface GeminiAttemptResult {
+  ok: boolean;
+  summaryText?: string;
+  httpStatus: number;
+  apiStatus?: string;
+  sanitizedError?: string;
+  retriesUsed: number;
+  isPermanentAuthOrClientError: boolean;
+  isModelNotFound: boolean;
+}
+
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -38,6 +49,15 @@ const CORS_HEADERS = {
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 const userRequestTimestamps = new Map<string, number[]>();
+
+const DEFAULT_PRIMARY_MODEL = 'gemini-flash-latest';
+const DEFAULT_FALLBACK_MODEL = 'gemini-2.5-flash-lite';
+const TRANSIENT_HTTP_STATUSES = new Set([429, 500, 502, 503, 504]);
+const MAX_RETRIES_PER_MODEL = 3;
+const BACKOFF_BASE_DELAYS_MS = [1000, 2000, 4000] as const;
+const MAX_JITTER_MS = 350;
+const PER_REQUEST_TIMEOUT_MS = 15_000;
+const TOTAL_GEMINI_BUDGET_MS = 45_000;
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -85,6 +105,216 @@ function roundTwo(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+function sanitizeErrorText(text: string): string {
+  return text
+    .replace(/AIza[0-9A-Za-z_-]+/g, '[REDACTED_KEY]')
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]')
+    .slice(0, 300);
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function callSingleGeminiModel(options: {
+  model: string;
+  isFallback: boolean;
+  apiKey: string;
+  requestBody: string;
+  deadlineMs: number;
+}): Promise<GeminiAttemptResult> {
+  const { model, isFallback, apiKey, requestBody, deadlineMs } = options;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+  let retriesUsed = 0;
+  let lastHttpStatus = 502;
+  let lastApiStatus: string | undefined;
+  let lastSanitizedError = '';
+
+  for (let attempt = 0; attempt <= MAX_RETRIES_PER_MODEL; attempt += 1) {
+    if (attempt > 0) {
+      const baseDelay = BACKOFF_BASE_DELAYS_MS[attempt - 1] ?? 4000;
+      const jitter = Math.floor(Math.random() * MAX_JITTER_MS);
+      const waitMs = baseDelay + jitter;
+      const remainingMs = deadlineMs - Date.now();
+      if (remainingMs <= waitMs + 2000) {
+        console.warn(
+          JSON.stringify({
+            event: 'gemini_retry_budget_exhausted',
+            model,
+            isFallback,
+            retriesUsed,
+            lastHttpStatus,
+          }),
+        );
+        break;
+      }
+      retriesUsed += 1;
+      await sleep(waitMs);
+    }
+
+    const remainingForFetch = Math.max(2000, Math.min(PER_REQUEST_TIMEOUT_MS, deadlineMs - Date.now()));
+    let response: Response;
+    try {
+      response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: requestBody,
+        signal: AbortSignal.timeout(remainingForFetch),
+      });
+    } catch (networkErr) {
+      lastHttpStatus = 504;
+      lastApiStatus = networkErr instanceof Error ? networkErr.name : 'NetworkError';
+      lastSanitizedError = sanitizeErrorText(
+        networkErr instanceof Error ? networkErr.message : 'Network error',
+      );
+      console.warn(
+        JSON.stringify({
+          event: 'gemini_request_exception',
+          model,
+          isFallback,
+          attempt: attempt + 1,
+          retriesUsed,
+          httpStatus: lastHttpStatus,
+          apiStatus: lastApiStatus,
+          message: lastSanitizedError,
+        }),
+      );
+      continue;
+    }
+
+    lastHttpStatus = response.status;
+
+    if (response.ok) {
+      const geminiJson = (await response.json()) as {
+        candidates?: Array<{
+          content?: {
+            parts?: Array<{ text?: string }>;
+          };
+        }>;
+      };
+
+      const summaryText =
+        geminiJson.candidates?.[0]?.content?.parts
+          ?.map((p) => p.text ?? '')
+          .join('')
+          .trim() ?? '';
+
+      if (summaryText) {
+        console.info(
+          JSON.stringify({
+            event: 'gemini_request_success',
+            model,
+            isFallback,
+            retriesUsed,
+            httpStatus: response.status,
+          }),
+        );
+        return {
+          ok: true,
+          summaryText,
+          httpStatus: response.status,
+          retriesUsed,
+          isPermanentAuthOrClientError: false,
+          isModelNotFound: false,
+        };
+      }
+
+      lastHttpStatus = 502;
+      lastApiStatus = 'EMPTY_RESPONSE';
+      lastSanitizedError = 'Gemini API returned an empty summary text.';
+      console.warn(
+        JSON.stringify({
+          event: 'gemini_empty_response',
+          model,
+          isFallback,
+          attempt: attempt + 1,
+          retriesUsed,
+          httpStatus: lastHttpStatus,
+        }),
+      );
+      continue;
+    }
+
+    let rawMessage = '';
+    let apiStatus = '';
+    try {
+      const errBody = (await response.json()) as {
+        error?: { message?: string; status?: string };
+      };
+      rawMessage = String(errBody?.error?.message ?? '');
+      apiStatus = String(errBody?.error?.status ?? '');
+    } catch {
+      rawMessage = '';
+    }
+
+    lastApiStatus = apiStatus || undefined;
+    lastSanitizedError = sanitizeErrorText(rawMessage || 'No error message returned');
+
+    console.error(
+      JSON.stringify({
+        event: 'gemini_api_error',
+        model,
+        isFallback,
+        attempt: attempt + 1,
+        retriesUsed,
+        httpStatus: response.status,
+        apiStatus: lastApiStatus,
+        message: lastSanitizedError,
+      }),
+    );
+
+    if (response.status === 400 || response.status === 401 || response.status === 403) {
+      return {
+        ok: false,
+        httpStatus: response.status,
+        apiStatus: lastApiStatus,
+        sanitizedError: lastSanitizedError,
+        retriesUsed,
+        isPermanentAuthOrClientError: true,
+        isModelNotFound: false,
+      };
+    }
+
+    if (response.status === 404) {
+      return {
+        ok: false,
+        httpStatus: response.status,
+        apiStatus: lastApiStatus,
+        sanitizedError: lastSanitizedError,
+        retriesUsed,
+        isPermanentAuthOrClientError: false,
+        isModelNotFound: true,
+      };
+    }
+
+    if (!TRANSIENT_HTTP_STATUSES.has(response.status)) {
+      return {
+        ok: false,
+        httpStatus: response.status,
+        apiStatus: lastApiStatus,
+        sanitizedError: lastSanitizedError,
+        retriesUsed,
+        isPermanentAuthOrClientError: true,
+        isModelNotFound: false,
+      };
+    }
+  }
+
+  return {
+    ok: false,
+    httpStatus: lastHttpStatus,
+    apiStatus: lastApiStatus,
+    sanitizedError: lastSanitizedError,
+    retriesUsed,
+    isPermanentAuthOrClientError: false,
+    isModelNotFound: false,
+  };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: CORS_HEADERS });
@@ -102,6 +332,10 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
   const geminiApiKey = Deno.env.get('GEMINI_API_KEY');
+  const primaryModel =
+    Deno.env.get('GEMINI_PRIMARY_MODEL')?.trim() || DEFAULT_PRIMARY_MODEL;
+  const fallbackModel =
+    Deno.env.get('GEMINI_FALLBACK_MODEL')?.trim() || DEFAULT_FALLBACK_MODEL;
 
   if (!supabaseUrl || !supabaseAnonKey) {
     return jsonResponse({ error: 'Manjka konfiguracija Supabase na strežniku.' }, 500);
@@ -282,85 +516,54 @@ STROGA PRAVILA:
 ## Povzetek napredka projekta
 ## Zabeležene težave in opombe`;
 
-  const geminiEndpoint =
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
-
-  let geminiResponse: Response;
-  try {
-    geminiResponse = await fetch(geminiEndpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': geminiApiKey,
-      },
-      body: JSON.stringify({
-        system_instruction: {
-          parts: [{ text: systemInstruction }],
-        },
-        contents: [
+  const requestBody = JSON.stringify({
+    system_instruction: {
+      parts: [{ text: systemInstruction }],
+    },
+    contents: [
+      {
+        role: 'user',
+        parts: [
           {
-            role: 'user',
-            parts: [
-              {
-                text: `Pripravi AI-povzetek napredka projekta na podlagi naslednjih podatkov:\n\n${JSON.stringify(structuredContext, null, 2)}`,
-              },
-            ],
+            text: `Pripravi AI-povzetek napredka projekta na podlagi naslednjih podatkov:\n\n${JSON.stringify(structuredContext, null, 2)}`,
           },
         ],
-        generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 2048,
-        },
-      }),
+      },
+    ],
+    generationConfig: {
+      temperature: 0.2,
+      maxOutputTokens: 2048,
+    },
+  });
+
+  const deadlineMs = Date.now() + TOTAL_GEMINI_BUDGET_MS;
+
+  const primaryResult = await callSingleGeminiModel({
+    model: primaryModel,
+    isFallback: false,
+    apiKey: geminiApiKey,
+    requestBody,
+    deadlineMs,
+  });
+
+  if (primaryResult.ok && primaryResult.summaryText) {
+    return jsonResponse({
+      empty: false,
+      summary: primaryResult.summaryText,
+      stats: {
+        period,
+        periodLabel: formatPeriodLabel(period),
+        entryCount,
+        totalHours,
+        avgWorkers,
+        materials: aggregatedMaterials,
+      },
+      generatedAt: new Date().toISOString(),
     });
-  } catch (networkErr) {
-    console.error(
-      'Gemini fetch network error:',
-      networkErr instanceof Error ? networkErr.name : 'UnknownError',
-    );
-    return jsonResponse(
-      { error: 'Povezava s storitvijo Google Gemini trenutno ni mogoča.' },
-      502,
-    );
   }
 
-  if (!geminiResponse.ok) {
-    let rawErrorMessage = '';
-    let apiErrorStatus = '';
-    try {
-      const errBody = (await geminiResponse.json()) as {
-        error?: { message?: string; status?: string };
-      };
-      rawErrorMessage = String(errBody?.error?.message ?? '');
-      apiErrorStatus = String(errBody?.error?.status ?? '');
-    } catch {
-      rawErrorMessage = '';
-    }
-
-    const sanitizedErrorMessage = rawErrorMessage
-      .replace(/AIza[0-9A-Za-z_-]+/g, '[REDACTED_KEY]')
-      .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]')
-      .slice(0, 300);
-
-    console.error(
-      JSON.stringify({
-        event: 'gemini_api_error',
-        httpStatus: geminiResponse.status,
-        apiStatus: apiErrorStatus || undefined,
-        message: sanitizedErrorMessage || 'No error message returned by Gemini API',
-      }),
-    );
-
-    if (geminiResponse.status === 429) {
-      return jsonResponse(
-        {
-          error:
-            'Kvota zahtev za Google Gemini API je začasno dosežena. Poskusite znova čez nekaj trenutkov.',
-        },
-        429,
-      );
-    }
-    if (geminiResponse.status === 401 || geminiResponse.status === 403) {
+  if (primaryResult.isPermanentAuthOrClientError) {
+    if (primaryResult.httpStatus === 401 || primaryResult.httpStatus === 403) {
       return jsonResponse(
         {
           error:
@@ -369,54 +572,69 @@ STROGA PRAVILA:
         502,
       );
     }
-    if (geminiResponse.status === 404) {
-      return jsonResponse(
-        {
-          error: 'Izbrani model Gemini (gemini-flash-latest) ni na voljo za ta API-ključ.',
-        },
-        502,
-      );
-    }
     return jsonResponse(
       {
-        error: `Storitev Google Gemini je vrnila napako (HTTP ${geminiResponse.status}).`,
+        error: `Zahteva za AI-povzetek ni bila sprejeta (HTTP ${primaryResult.httpStatus}).`,
       },
       502,
     );
   }
 
-  const geminiJson = (await geminiResponse.json()) as {
-    candidates?: Array<{
-      content?: {
-        parts?: Array<{ text?: string }>;
-      };
-    }>;
-  };
-
-  const summaryText =
-    geminiJson.candidates?.[0]?.content?.parts
-      ?.map((p) => p.text ?? '')
-      .join('')
-      .trim() ?? '';
-
-  if (!summaryText) {
-    return jsonResponse(
-      { error: 'Model ni vrnil vsebine povzetka. Poskusite znova.' },
-      502,
+  const hasDistinctFallback = Boolean(fallbackModel && fallbackModel !== primaryModel);
+  if (hasDistinctFallback && Date.now() < deadlineMs - 2000) {
+    console.info(
+      JSON.stringify({
+        event: 'gemini_switching_to_fallback',
+        primaryModel,
+        fallbackModel,
+        primaryHttpStatus: primaryResult.httpStatus,
+        primaryRetriesUsed: primaryResult.retriesUsed,
+      }),
     );
+
+    const fallbackResult = await callSingleGeminiModel({
+      model: fallbackModel,
+      isFallback: true,
+      apiKey: geminiApiKey,
+      requestBody,
+      deadlineMs,
+    });
+
+    if (fallbackResult.ok && fallbackResult.summaryText) {
+      return jsonResponse({
+        empty: false,
+        summary: fallbackResult.summaryText,
+        stats: {
+          period,
+          periodLabel: formatPeriodLabel(period),
+          entryCount,
+          totalHours,
+          avgWorkers,
+          materials: aggregatedMaterials,
+        },
+        generatedAt: new Date().toISOString(),
+      });
+    }
+
+    if (
+      fallbackResult.isPermanentAuthOrClientError &&
+      (fallbackResult.httpStatus === 401 || fallbackResult.httpStatus === 403)
+    ) {
+      return jsonResponse(
+        {
+          error:
+            'API-ključ GEMINI_API_KEY ni veljaven ali nima ustreznih dovoljenj za storitev Gemini.',
+        },
+        502,
+      );
+    }
   }
 
-  return jsonResponse({
-    empty: false,
-    summary: summaryText,
-    stats: {
-      period,
-      periodLabel: formatPeriodLabel(period),
-      entryCount,
-      totalHours,
-      avgWorkers,
-      materials: aggregatedMaterials,
+  return jsonResponse(
+    {
+      error:
+        'Umetna inteligenca je trenutno preobremenjena. Prosimo, poskusite ponovno čez nekaj trenutkov.',
     },
-    generatedAt: new Date().toISOString(),
-  });
+    503,
+  );
 });

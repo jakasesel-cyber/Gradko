@@ -78,6 +78,7 @@ export function ProjectAiSummaryCard({ project, entries }: ProjectAiSummaryCardP
   }, [entries, period]);
 
   const handleGenerate = async () => {
+    if (loading) return;
     setErrorMessage('');
     setInfoMessage('');
     setCopied(false);
