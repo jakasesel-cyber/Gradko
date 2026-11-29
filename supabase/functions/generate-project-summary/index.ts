@@ -282,15 +282,19 @@ STROGA PRAVILA:
 ## Povzetek napredka projekta
 ## Zabeležene težave in opombe`;
 
-  const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
+  const geminiEndpoint =
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
 
   let geminiResponse: Response;
   try {
     geminiResponse = await fetch(geminiEndpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': geminiApiKey,
+      },
       body: JSON.stringify({
-        systemInstruction: {
+        system_instruction: {
           parts: [{ text: systemInstruction }],
         },
         contents: [
@@ -305,11 +309,15 @@ STROGA PRAVILA:
         ],
         generationConfig: {
           temperature: 0.2,
-          maxOutputTokens: 1600,
+          maxOutputTokens: 2048,
         },
       }),
     });
-  } catch {
+  } catch (networkErr) {
+    console.error(
+      'Gemini fetch network error:',
+      networkErr instanceof Error ? networkErr.name : 'UnknownError',
+    );
     return jsonResponse(
       { error: 'Povezava s storitvijo Google Gemini trenutno ni mogoča.' },
       502,
@@ -317,6 +325,32 @@ STROGA PRAVILA:
   }
 
   if (!geminiResponse.ok) {
+    let rawErrorMessage = '';
+    let apiErrorStatus = '';
+    try {
+      const errBody = (await geminiResponse.json()) as {
+        error?: { message?: string; status?: string };
+      };
+      rawErrorMessage = String(errBody?.error?.message ?? '');
+      apiErrorStatus = String(errBody?.error?.status ?? '');
+    } catch {
+      rawErrorMessage = '';
+    }
+
+    const sanitizedErrorMessage = rawErrorMessage
+      .replace(/AIza[0-9A-Za-z_-]+/g, '[REDACTED_KEY]')
+      .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]')
+      .slice(0, 300);
+
+    console.error(
+      JSON.stringify({
+        event: 'gemini_api_error',
+        httpStatus: geminiResponse.status,
+        apiStatus: apiErrorStatus || undefined,
+        message: sanitizedErrorMessage || 'No error message returned by Gemini API',
+      }),
+    );
+
     if (geminiResponse.status === 429) {
       return jsonResponse(
         {
@@ -326,8 +360,27 @@ STROGA PRAVILA:
         429,
       );
     }
+    if (geminiResponse.status === 401 || geminiResponse.status === 403) {
+      return jsonResponse(
+        {
+          error:
+            'API-ključ GEMINI_API_KEY ni veljaven ali nima ustreznih dovoljenj za storitev Gemini.',
+        },
+        502,
+      );
+    }
+    if (geminiResponse.status === 404) {
+      return jsonResponse(
+        {
+          error: 'Izbrani model Gemini (gemini-flash-latest) ni na voljo za ta API-ključ.',
+        },
+        502,
+      );
+    }
     return jsonResponse(
-      { error: 'Storitev Google Gemini je vrnila napako pri pripravi povzetka.' },
+      {
+        error: `Storitev Google Gemini je vrnila napako (HTTP ${geminiResponse.status}).`,
+      },
       502,
     );
   }
