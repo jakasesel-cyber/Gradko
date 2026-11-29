@@ -21,14 +21,16 @@ interface MaterialDraft {
   unit: MaterialUnit;
 }
 
-const DEFAULT_DRAFT_MATERIALS: MaterialDraft[] = [
-  { id: 'mat-draft-1', name: 'Beton C25/30', quantity: '24.5', unit: 'm³' },
-  { id: 'mat-draft-2', name: 'Armaturne mreže Q335', quantity: '18', unit: 'kos' },
-  { id: 'mat-draft-3', name: 'Distančniki za armaturo 30 mm', quantity: '120', unit: 'kos' },
-];
-
 const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_PHOTO_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+function getTodayIso(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 
 function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -57,18 +59,14 @@ export function DailyEntryFormPage() {
   const isEditing = Boolean(existingEntry);
 
   const [projectId, setProjectId] = useState('');
-  const [date, setDate] = useState('2026-11-28');
-  const [weather, setWeather] = useState('Oblačno, 6 °C, brez padavin');
-  const [workers, setWorkers] = useState('14');
-  const [hours, setHours] = useState('112');
-  const [description, setDescription] = useState(
-    'Betoniranje temeljne plošče v sektorju B z avtomešalci in črpalko. Izvedeno vibriranje betona ter kontrola zaščitnega sloja armature pred zalivanjem.',
-  );
-  const [materials, setMaterials] = useState<MaterialDraft[]>(DEFAULT_DRAFT_MATERIALS);
+  const [date, setDate] = useState(getTodayIso);
+  const [weather, setWeather] = useState('');
+  const [workers, setWorkers] = useState('');
+  const [hours, setHours] = useState('');
+  const [description, setDescription] = useState('');
+  const [materials, setMaterials] = useState<MaterialDraft[]>([]);
   const [photos, setPhotos] = useState<SitePhoto[]>([]);
-  const [notes, setNotes] = useState(
-    'Opravljen redni pregled gradbišča s strani odgovornega nadzornika (ing. Gregor Vidmar). Brez pripomb.',
-  );
+  const [notes, setNotes] = useState('');
 
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -83,14 +81,12 @@ export function DailyEntryFormPage() {
       setHours(String(existingEntry.hours));
       setDescription(existingEntry.description);
       setMaterials(
-        existingEntry.materials.length > 0
-          ? existingEntry.materials.map((m) => ({
-              id: m.id,
-              name: m.name,
-              quantity: String(m.quantity),
-              unit: m.unit,
-            }))
-          : [{ id: `mat-${Date.now()}`, name: '', quantity: '', unit: 'm³' }],
+        existingEntry.materials.map((m) => ({
+          id: m.id,
+          name: m.name,
+          quantity: String(m.quantity),
+          unit: m.unit,
+        })),
       );
       setPhotos(existingEntry.photos);
       setNotes(existingEntry.notes);
@@ -113,7 +109,7 @@ export function DailyEntryFormPage() {
   };
 
   const handleRemoveMaterial = (rowId: string) => {
-    setMaterials((prev) => (prev.length > 1 ? prev.filter((item) => item.id !== rowId) : prev));
+    setMaterials((prev) => prev.filter((item) => item.id !== rowId));
   };
 
   const handleMaterialChange = (
@@ -230,8 +226,8 @@ export function DailyEntryFormPage() {
         materials: validMaterials,
         photos,
         notes: notes.trim(),
-        siteManagerName: session?.fullName ?? 'Marko Novak',
-        supervisorName: existingEntry?.supervisorName ?? 'ing. Gregor Vidmar',
+        siteManagerName: session?.fullName ?? '',
+        supervisorName: existingEntry?.supervisorName ?? '',
       };
 
       const saved = existingEntry
@@ -372,71 +368,76 @@ export function DailyEntryFormPage() {
               </header>
 
               <div className="flex flex-col gap-gutter-sm">
-                {materials.map((row, index) => (
-                  <div
-                    key={row.id}
-                    className="grid grid-cols-1 sm:grid-cols-12 gap-gutter-sm items-end p-gutter-sm sm:p-0 rounded-lg border border-outline sm:border-0 bg-surface-subtle sm:bg-transparent"
-                  >
-                    <label className="sm:col-span-6 flex flex-col gap-1">
-                      <span className="font-label text-label-md text-on-surface-muted">
-                        Porabljen material #{index + 1}
-                      </span>
-                      <input
-                        type="text"
-                        value={row.name}
-                        onChange={(e) => handleMaterialChange(row.id, 'name', e.target.value)}
-                        placeholder="Naziv materiala"
-                        className="w-full rounded-lg border border-outline bg-surface px-gutter-md py-gutter-sm min-h-[44px] sm:min-h-[40px] text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary"
-                      />
-                    </label>
+                {materials.length === 0 ? (
+                  <p className="font-body text-body-sm text-on-surface-muted rounded-lg border border-dashed border-outline p-gutter-md">
+                    Seznam porabljenega materiala je prazen. Za dodajanje kliknite »Dodaj material«.
+                  </p>
+                ) : (
+                  materials.map((row, index) => (
+                    <div
+                      key={row.id}
+                      className="grid grid-cols-1 sm:grid-cols-12 gap-gutter-sm items-end p-gutter-sm sm:p-0 rounded-lg border border-outline sm:border-0 bg-surface-subtle sm:bg-transparent"
+                    >
+                      <label className="sm:col-span-6 flex flex-col gap-1">
+                        <span className="font-label text-label-md text-on-surface-muted">
+                          Porabljen material #{index + 1}
+                        </span>
+                        <input
+                          type="text"
+                          value={row.name}
+                          onChange={(e) => handleMaterialChange(row.id, 'name', e.target.value)}
+                          placeholder="Naziv materiala"
+                          className="w-full rounded-lg border border-outline bg-surface px-gutter-md py-gutter-sm min-h-[44px] sm:min-h-[40px] text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary"
+                        />
+                      </label>
 
-                    <label className="sm:col-span-3 flex flex-col gap-1">
-                      <span className="font-label text-label-md text-on-surface-muted">
-                        Količina
-                      </span>
-                      <input
-                        type="number"
-                        step="0.1"
-                        min="0"
-                        value={row.quantity}
-                        onChange={(e) => handleMaterialChange(row.id, 'quantity', e.target.value)}
-                        placeholder="0"
-                        className="w-full rounded-lg border border-outline bg-surface px-gutter-md py-gutter-sm min-h-[44px] sm:min-h-[40px] text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary tabular-nums"
-                      />
-                    </label>
+                      <label className="sm:col-span-3 flex flex-col gap-1">
+                        <span className="font-label text-label-md text-on-surface-muted">
+                          Količina
+                        </span>
+                        <input
+                          type="number"
+                          step="0.1"
+                          min="0"
+                          value={row.quantity}
+                          onChange={(e) => handleMaterialChange(row.id, 'quantity', e.target.value)}
+                          placeholder="0"
+                          className="w-full rounded-lg border border-outline bg-surface px-gutter-md py-gutter-sm min-h-[44px] sm:min-h-[40px] text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary tabular-nums"
+                        />
+                      </label>
 
-                    <label className="sm:col-span-2 flex flex-col gap-1">
-                      <span className="font-label text-label-md text-on-surface-muted">
-                        Merska enota
-                      </span>
-                      <select
-                        value={row.unit}
-                        onChange={(e) =>
-                          handleMaterialChange(row.id, 'unit', e.target.value as MaterialUnit)
-                        }
-                        className="w-full rounded-lg border border-outline bg-surface px-gutter-sm py-gutter-sm min-h-[44px] sm:min-h-[40px] text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary"
-                      >
-                        {MATERIAL_UNITS.map((unit) => (
-                          <option key={unit} value={unit}>
-                            {unit}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                      <label className="sm:col-span-2 flex flex-col gap-1">
+                        <span className="font-label text-label-md text-on-surface-muted">
+                          Merska enota
+                        </span>
+                        <select
+                          value={row.unit}
+                          onChange={(e) =>
+                            handleMaterialChange(row.id, 'unit', e.target.value as MaterialUnit)
+                          }
+                          className="w-full rounded-lg border border-outline bg-surface px-gutter-sm py-gutter-sm min-h-[44px] sm:min-h-[40px] text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary"
+                        >
+                          {MATERIAL_UNITS.map((unit) => (
+                            <option key={unit} value={unit}>
+                              {unit}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
 
-                    <div className="sm:col-span-1 flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveMaterial(row.id)}
-                        disabled={materials.length === 1}
-                        aria-label={`Odstrani vrstico materiala ${index + 1}`}
-                        className="w-11 h-11 sm:w-10 sm:h-10 rounded-lg border border-outline text-on-surface-muted hover:text-error hover:border-error disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center"
-                      >
-                        <Trash2 className="w-[18px] h-[18px]" aria-hidden="true" />
-                      </button>
+                      <div className="sm:col-span-1 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveMaterial(row.id)}
+                          aria-label={`Odstrani vrstico materiala ${index + 1}`}
+                          className="w-11 h-11 sm:w-10 sm:h-10 rounded-lg border border-outline text-on-surface-muted hover:text-error hover:border-error flex items-center justify-center"
+                        >
+                          <Trash2 className="w-[18px] h-[18px]" aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </section>
 
