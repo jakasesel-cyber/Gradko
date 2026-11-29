@@ -32,6 +32,8 @@ function mapUserToSession(user: User): UserSession {
   };
 }
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function translateAuthError(message: string): string {
   const lower = message.toLowerCase();
   if (lower.includes('invalid login credentials')) {
@@ -46,7 +48,10 @@ function translateAuthError(message: string): string {
   if (lower.includes('password should be at least')) {
     return 'Geslo je prekratko. Uporabite vsaj 8 znakov.';
   }
-  if (lower.includes('rate limit')) {
+  if (lower.includes('email rate limit')) {
+    return 'Dosežena je začasna omejitev pošiljanja potrditvenih e-poštnih sporočil v Supabase. Počakajte nekaj minut in poskusite znova.';
+  }
+  if (lower.includes('rate limit') || lower.includes('you can only request this after')) {
     return 'Preveč poskusov v kratkem času. Počakajte nekaj trenutkov in poskusite znova.';
   }
   return message;
@@ -74,8 +79,16 @@ class SupabaseAuthService implements AuthService {
   }
 
   async login(credentials: LoginCredentials): Promise<UserSession> {
+    const normalizedEmail = credentials.email.trim().toLowerCase();
+    if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
+      throw new Error('Vnesite veljaven e-poštni naslov.');
+    }
+    if (!credentials.password || credentials.password.length < 6) {
+      throw new Error('Geslo mora vsebovati vsaj 6 znakov.');
+    }
+
     const { data, error } = await supabase.auth.signInWithPassword({
-      email: credentials.email.trim().toLowerCase(),
+      email: normalizedEmail,
       password: credentials.password,
     });
 
@@ -89,12 +102,25 @@ class SupabaseAuthService implements AuthService {
   }
 
   async register(payload: RegisterPayload): Promise<RegisterResult> {
+    const trimmedName = payload.fullName.trim();
+    const normalizedEmail = payload.email.trim().toLowerCase();
+
+    if (trimmedName.length < 3) {
+      throw new Error('Vnesite ime in priimek.');
+    }
+    if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
+      throw new Error('Vnesite veljaven e-poštni naslov.');
+    }
+    if (!payload.password || payload.password.length < 8) {
+      throw new Error('Geslo mora vsebovati vsaj 8 znakov.');
+    }
+
     const { data, error } = await supabase.auth.signUp({
-      email: payload.email.trim().toLowerCase(),
+      email: normalizedEmail,
       password: payload.password,
       options: {
         data: {
-          full_name: payload.fullName.trim(),
+          full_name: trimmedName,
         },
       },
     });

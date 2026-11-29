@@ -127,7 +127,10 @@ export function RegisterPage() {
               autoComplete="name"
               placeholder="Ime Priimek"
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              onChange={(e) => {
+                setFullName(e.target.value);
+                if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: undefined }));
+              }}
               error={errors.fullName}
             />
 
@@ -138,7 +141,10 @@ export function RegisterPage() {
               autoComplete="email"
               placeholder="ime.priimek@gmail.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+              }}
               error={errors.email}
             />
 
@@ -149,7 +155,10 @@ export function RegisterPage() {
               autoComplete="new-password"
               placeholder="Najmanj 8 znakov"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
+              }}
               error={errors.password}
             />
 
@@ -160,7 +169,12 @@ export function RegisterPage() {
               autoComplete="new-password"
               placeholder="Ponovite geslo"
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                if (errors.confirmPassword) {
+                  setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
+                }
+              }}
               error={errors.confirmPassword}
             />
 
