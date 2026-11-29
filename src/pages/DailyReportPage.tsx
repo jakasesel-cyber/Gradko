@@ -328,7 +328,7 @@ export function DailyReportPage() {
               Odgovorni vodja del
             </span>
             <span className="font-label text-label-lg text-on-surface">
-              {activeEntry.siteManagerName}
+              {activeEntry.siteManagerName || 'Ni vneseno'}
             </span>
           </div>
           <div className="flex flex-col gap-gutter-sm">
@@ -336,7 +336,7 @@ export function DailyReportPage() {
               Nadzorni inženir
             </span>
             <span className="font-label text-label-lg text-on-surface">
-              {activeEntry.supervisorName}
+              {project?.supervisorName || activeEntry.supervisorName || 'Ni vneseno'}
             </span>
           </div>
         </footer>

@@ -32,6 +32,7 @@ interface ProjectRow {
   name: string;
   location: string;
   client: string;
+  supervisor_name: string | null;
   start_date: string;
   expected_end_date: string;
   description: string;
@@ -83,6 +84,7 @@ function mapProjectRow(row: ProjectRow): Project {
     name: row.name,
     location: row.location,
     client: row.client,
+    supervisorName: row.supervisor_name ?? '',
     startDate: row.start_date,
     expectedEndDate: row.expected_end_date,
     description: row.description,
@@ -323,6 +325,7 @@ class SupabaseGradkoRepository implements GradkoRepository {
         name: input.name,
         location: input.location,
         client: input.client,
+        supervisor_name: input.supervisorName,
         start_date: input.startDate,
         expected_end_date: input.expectedEndDate,
         description: input.description,
@@ -346,6 +349,7 @@ class SupabaseGradkoRepository implements GradkoRepository {
         name: input.name,
         location: input.location,
         client: input.client,
+        supervisor_name: input.supervisorName,
         start_date: input.startDate,
         expected_end_date: input.expectedEndDate,
         description: input.description,

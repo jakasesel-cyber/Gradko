@@ -69,6 +69,7 @@ create table if not exists public.projects (
   name text not null,
   location text not null,
   client text not null,
+  supervisor_name text not null default '',
   start_date date not null,
   expected_end_date date not null,
   description text not null default '',

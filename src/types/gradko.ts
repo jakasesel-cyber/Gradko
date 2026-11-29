@@ -30,6 +30,7 @@ export interface Project {
   name: string;
   location: string;
   client: string;
+  supervisorName?: string;
   startDate: string; // YYYY-MM-DD
   expectedEndDate: string; // YYYY-MM-DD
   description: string;

@@ -247,7 +247,7 @@ export function ProjectDetailsPage() {
 
       {/* Metapodatki projekta */}
       <Card className="flex flex-col gap-gutter-lg">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
           <div className="flex flex-col gap-1">
             <span className="font-label text-label-md text-on-surface-muted">Lokacija</span>
             <span className="font-body text-body-md text-on-surface break-words">
@@ -258,6 +258,14 @@ export function ProjectDetailsPage() {
             <span className="font-label text-label-md text-on-surface-muted">Naročnik</span>
             <span className="font-body text-body-md text-on-surface break-words">
               {project.client}
+            </span>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="font-label text-label-md text-on-surface-muted">
+              Nadzorni inženir
+            </span>
+            <span className="font-body text-body-md text-on-surface break-words">
+              {project.supervisorName || 'Ni vneseno'}
             </span>
           </div>
           <div className="flex flex-col gap-1">

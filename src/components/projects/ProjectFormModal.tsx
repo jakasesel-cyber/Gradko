@@ -28,6 +28,7 @@ export function ProjectFormModal({ open, project, onClose, onSave }: ProjectForm
   const [name, setName] = useState('');
   const [location, setLocation] = useState('');
   const [client, setClient] = useState('');
+  const [supervisorName, setSupervisorName] = useState('');
   const [startDate, setStartDate] = useState(DEFAULT_START_DATE);
   const [expectedEndDate, setExpectedEndDate] = useState(DEFAULT_END_DATE);
   const [status, setStatus] = useState<ProjectStatus>('Načrtovano');
@@ -42,6 +43,7 @@ export function ProjectFormModal({ open, project, onClose, onSave }: ProjectForm
       setName(project.name);
       setLocation(project.location);
       setClient(project.client);
+      setSupervisorName(project.supervisorName ?? '');
       setStartDate(toIsoDate(project.startDate) || DEFAULT_START_DATE);
       setExpectedEndDate(toIsoDate(project.expectedEndDate) || DEFAULT_END_DATE);
       setStatus(project.status);
@@ -50,6 +52,7 @@ export function ProjectFormModal({ open, project, onClose, onSave }: ProjectForm
       setName('');
       setLocation('');
       setClient('');
+      setSupervisorName('');
       setStartDate(DEFAULT_START_DATE);
       setExpectedEndDate(DEFAULT_END_DATE);
       setStatus('Načrtovano');
@@ -83,6 +86,7 @@ export function ProjectFormModal({ open, project, onClose, onSave }: ProjectForm
           name: name.trim(),
           location: location.trim(),
           client: client.trim(),
+          supervisorName: supervisorName.trim(),
           startDate: toIsoDate(startDate),
           expectedEndDate: toIsoDate(expectedEndDate) || toIsoDate(startDate),
           status,
@@ -123,6 +127,13 @@ export function ProjectFormModal({ open, project, onClose, onSave }: ProjectForm
           onChange={(e) => setClient(e.target.value)}
           placeholder="npr. Mestna občina Kranj"
           error={errors.client}
+        />
+
+        <InputField
+          label="Nadzorni inženir (neobvezno)"
+          value={supervisorName}
+          onChange={(e) => setSupervisorName(e.target.value)}
+          placeholder="npr. ing. Gregor Vidmar"
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">

@@ -216,6 +216,7 @@ export function DailyEntryFormPage() {
 
     setSubmitting(true);
     try {
+      const selectedProject = projects.find((p) => p.id === projectId);
       const payload = {
         projectId,
         date,
@@ -227,7 +228,7 @@ export function DailyEntryFormPage() {
         photos,
         notes: notes.trim(),
         siteManagerName: session?.fullName ?? '',
-        supervisorName: existingEntry?.supervisorName ?? '',
+        supervisorName: selectedProject?.supervisorName || existingEntry?.supervisorName || '',
       };
 
       const saved = existingEntry
