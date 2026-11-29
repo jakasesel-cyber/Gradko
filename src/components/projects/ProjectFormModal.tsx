@@ -21,16 +21,13 @@ interface FormErrors {
   expectedEndDate?: string;
 }
 
-const DEFAULT_START_DATE = '2026-12-01';
-const DEFAULT_END_DATE = '2027-06-30';
-
 export function ProjectFormModal({ open, project, onClose, onSave }: ProjectFormModalProps) {
   const [name, setName] = useState('');
   const [location, setLocation] = useState('');
   const [client, setClient] = useState('');
   const [supervisorName, setSupervisorName] = useState('');
-  const [startDate, setStartDate] = useState(DEFAULT_START_DATE);
-  const [expectedEndDate, setExpectedEndDate] = useState(DEFAULT_END_DATE);
+  const [startDate, setStartDate] = useState('');
+  const [expectedEndDate, setExpectedEndDate] = useState('');
   const [status, setStatus] = useState<ProjectStatus>('Načrtovano');
   const [description, setDescription] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
@@ -44,8 +41,8 @@ export function ProjectFormModal({ open, project, onClose, onSave }: ProjectForm
       setLocation(project.location);
       setClient(project.client);
       setSupervisorName(project.supervisorName ?? '');
-      setStartDate(toIsoDate(project.startDate) || DEFAULT_START_DATE);
-      setExpectedEndDate(toIsoDate(project.expectedEndDate) || DEFAULT_END_DATE);
+      setStartDate(toIsoDate(project.startDate));
+      setExpectedEndDate(toIsoDate(project.expectedEndDate));
       setStatus(project.status);
       setDescription(project.description);
     } else {
@@ -53,8 +50,8 @@ export function ProjectFormModal({ open, project, onClose, onSave }: ProjectForm
       setLocation('');
       setClient('');
       setSupervisorName('');
-      setStartDate(DEFAULT_START_DATE);
-      setExpectedEndDate(DEFAULT_END_DATE);
+      setStartDate('');
+      setExpectedEndDate('');
       setStatus('Načrtovano');
       setDescription('');
     }
@@ -64,13 +61,18 @@ export function ProjectFormModal({ open, project, onClose, onSave }: ProjectForm
     e.preventDefault();
     const nextErrors: FormErrors = {};
 
+    const startIso = toIsoDate(startDate);
+    const endIso = toIsoDate(expectedEndDate);
+
     if (!name.trim()) nextErrors.name = 'Vnesite naziv projekta.';
     if (!location.trim()) nextErrors.location = 'Vnesite lokacijo gradbišča.';
     if (!client.trim()) nextErrors.client = 'Vnesite naročnika.';
-    if (!isValidSlOrIsoDate(startDate)) nextErrors.startDate = 'Vnesite veljaven datum začetka.';
-    if (expectedEndDate && !isValidSlOrIsoDate(expectedEndDate)) {
-      nextErrors.expectedEndDate = 'Vnesite veljaven predviden zaključek.';
-    } else if (startDate && expectedEndDate && expectedEndDate < startDate) {
+    if (!startDate || !isValidSlOrIsoDate(startDate)) {
+      nextErrors.startDate = 'Izberite veljaven datum začetka.';
+    }
+    if (!expectedEndDate || !isValidSlOrIsoDate(expectedEndDate)) {
+      nextErrors.expectedEndDate = 'Izberite veljaven datum zaključka.';
+    } else if (startIso && endIso && endIso < startIso) {
       nextErrors.expectedEndDate = 'Predviden zaključek ne more biti pred datumom začetka.';
     }
 
@@ -87,12 +89,10 @@ export function ProjectFormModal({ open, project, onClose, onSave }: ProjectForm
           location: location.trim(),
           client: client.trim(),
           supervisorName: supervisorName.trim(),
-          startDate: toIsoDate(startDate),
-          expectedEndDate: toIsoDate(expectedEndDate) || toIsoDate(startDate),
+          startDate: startIso,
+          expectedEndDate: endIso,
           status,
-          description:
-            description.trim() ||
-            'Gradbeni projekt z vodenjem dnevnih aktivnosti, delovne sile in porabe materiala.',
+          description: description.trim(),
         },
         project?.id,
       );
