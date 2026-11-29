@@ -15,6 +15,7 @@ import {
   formatEntryCountLabel,
   formatNumberSl,
 } from '../utils/formatters';
+import { ProjectAiSummaryCard } from '../components/projects/ProjectAiSummaryCard';
 import { ProjectFormModal } from '../components/projects/ProjectFormModal';
 import { AlertBanner } from '../components/ui/AlertBanner';
 import { Button } from '../components/ui/Button';
@@ -201,7 +202,7 @@ export function ProjectDetailsPage() {
   return (
     <div className="max-w-[1120px] mx-auto flex flex-col gap-gutter-lg">
       {/* Drobtinica + glava */}
-      <div className="flex flex-col gap-gutter-sm">
+      <div className="flex flex-col gap-gutter-sm print-hide-when-ai-summary">
         <Link
           to="/projekti"
           className="inline-flex items-center gap-1 min-h-[44px] font-label text-label-md text-on-surface-muted hover:text-primary self-start"
@@ -246,7 +247,7 @@ export function ProjectDetailsPage() {
       )}
 
       {/* Metapodatki projekta */}
-      <Card className="flex flex-col gap-gutter-lg">
+      <Card className="flex flex-col gap-gutter-lg print-hide-when-ai-summary">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
           <div className="flex flex-col gap-1">
             <span className="font-label text-label-md text-on-surface-muted">Lokacija</span>
@@ -304,8 +305,11 @@ export function ProjectDetailsPage() {
         </div>
       </Card>
 
+      {/* AI-povzetek napredka */}
+      <ProjectAiSummaryCard project={project} entries={projectEntries} />
+
       {/* Vnosi v gradbeni dnevnik */}
-      <Card className="flex flex-col gap-gutter-md">
+      <Card className="flex flex-col gap-gutter-md print-hide-when-ai-summary">
         <header className="flex flex-wrap items-center justify-between gap-gutter-sm">
           <h2 className="font-headline text-headline-md text-on-surface">
             Vnosi v gradbeni dnevnik
@@ -387,7 +391,7 @@ export function ProjectDetailsPage() {
       </Card>
 
       {/* Fotografije gradbišča */}
-      <Card className="flex flex-col gap-gutter-md">
+      <Card className="flex flex-col gap-gutter-md print-hide-when-ai-summary">
         <header className="flex flex-wrap items-center justify-between gap-gutter-sm">
           <h2 className="font-headline text-headline-md text-on-surface">
             Fotografije gradbišča

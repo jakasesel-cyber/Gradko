@@ -38,4 +38,14 @@
     break-inside: avoid;
     page-break-inside: avoid;
   }
+
+  body.print-ai-summary-only .print-hide-when-ai-summary {
+    display: none !important;
+  }
+
+  body.print-ai-summary-only .ai-summary-print-area {
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
 }
