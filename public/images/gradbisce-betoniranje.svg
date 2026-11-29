@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-label="Betoniranje temeljne plošče in armatura">
+  <defs>
+    <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#F8FAFC"/>
+    </linearGradient>
+    <pattern id="rebar" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#64748B" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="480" fill="url(#sky1)"/>
+  <rect y="270" width="800" height="210" fill="#CBD5E1"/>
+  <polygon points="60,410 740,410 690,295 110,295" fill="#94A3B8" stroke="#475569" stroke-width="2"/>
+  <polygon points="80,400 430,400 410,305 120,305" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>
+  <polygon points="430,400 720,400 680,305 410,305" fill="url(#rebar)" stroke="#334155" stroke-width="2"/>
+  <!-- Concrete pump boom -->
+  <path d="M 590 285 L 540 130 L 350 155 L 265 280" fill="none" stroke="#B45309" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 265 280 L 265 345" fill="none" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+  <!-- Mixer truck silhouette -->
+  <rect x="550" y="235" width="140" height="58" rx="6" fill="#334155"/>
+  <rect x="655" y="248" width="50" height="45" rx="4" fill="#B45309"/>
+  <ellipse cx="600" cy="245" rx="46" ry="26" fill="#F8FAFC" stroke="#1E293B" stroke-width="3"/>
+  <circle cx="575" cy="296" r="14" fill="#1E293B"/>
+  <circle cx="635" cy="296" r="14" fill="#1E293B"/>
+  <circle cx="688" cy="296" r="14" fill="#1E293B"/>
+  <!-- Site safety markers -->
+  <polygon points="105,295 115,255 125,295" fill="#B45309"/>
+  <polygon points="665,295 675,255 685,295" fill="#B45309"/>
+  <rect x="24" y="24" width="248" height="34" rx="6" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1"/>
+  <text x="38" y="46" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#1E293B">SEKTOR B · BETONIRANJE C25/30</text>
+</svg>

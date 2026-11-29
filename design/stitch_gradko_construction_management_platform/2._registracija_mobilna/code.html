@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="sl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registracija — Gradko</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B45309',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#9B4500',
+        'on-primary-hover': '#FFFFFF',
+        'primary-container': '#FFEDE5',
+        'on-primary-container': '#532200',
+        'background': '#F1F5F9',
+        'on-background': '#1E293B',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E293B',
+        'surface-subtle': '#F8FAFC',
+        'on-surface-subtle': '#334155',
+        'surface-variant': '#E2E8F0',
+        'on-surface-variant': '#334155',
+        'on-surface-muted': '#475569',
+        'outline': '#CBD5E1',
+        'outline-strong': '#94A3B8',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#003916',
+        'warning': '#904D00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#4D2600',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+        'info': '#00497E',
+        'on-info': '#FFFFFF',
+        'info-container': '#EAF1FF',
+        'on-info-container': '#001D36',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body min-h-[884px] flex flex-col justify-center items-center p-gutter-md sm:p-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <main class="w-full max-w-[460px] flex flex-col gap-gutter-lg">
+    <!-- Brand Logo -->
+    <div class="flex flex-col items-center gap-gutter-sm text-center">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 18h20"></path>
+            <path d="M4 18v-3a8 8 0 0 1 16 0v3"></path>
+            <path d="M12 7V4"></path>
+            <path d="M9 11V7.5"></path>
+            <path d="M15 11V7.5"></path>
+          </svg>
+        </div>
+        <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Gradko</span>
+      </div>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Digitalni gradbeni dnevnik</p>
+    </div>
+
+    <!-- Registration Card -->
+    <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline rounded-lg p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-lg">
+      <header class="flex flex-col gap-gutter-sm">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Ustvarite nov račun</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Registrirajte se kot vodja gradbišča ali nadzorni inženir.</p>
+      </header>
+
+      <div id="reg-success" role="status" class="hidden rounded-lg border border-success bg-success-container p-gutter-md flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] text-on-success-container shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+        <div class="flex flex-col gap-1">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-success-container">Račun je ustvarjen</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-success-container">Preusmerjanje na nadzorno ploščo ...</span>
+        </div>
+      </div>
+
+      <form id="reg-form" novalidate class="flex flex-col gap-gutter-md">
+        <!-- Full Name -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-sm w-full">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Ime in priimek</span>
+          <input id="fullname" type="text" autocomplete="name" placeholder="Ana Kovačič" aria-describedby="fullname-error" class="w-full rounded-lg border border-outline bg-surface px-gutter-md py-gutter-sm text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary">
+          <span id="fullname-error" role="alert" data-design-text-token="body-sm" class="hidden font-body text-body-sm text-error">Vnesite ime in priimek.</span>
+        </label>
+
+        <!-- Email -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-sm w-full">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">E-poštni naslov</span>
+          <input id="reg-email" type="email" autocomplete="email" placeholder="ana.kovacic@gradnje-ljubljana.si" aria-describedby="reg-email-error" class="w-full rounded-lg border border-outline bg-surface px-gutter-md py-gutter-sm text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary">
+          <span id="reg-email-error" role="alert" data-design-text-token="body-sm" class="hidden font-body text-body-sm text-error">Vnesite veljaven službeni e-poštni naslov.</span>
+        </label>
+
+        <!-- Password -->
+        <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-sm w-full">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Geslo</span>
+          <input id="reg-password" type="password" autocomplete="new-password" placeholder="Najmanj 8 znakov" aria-describedby="reg-password-error" class="w-full rounded-lg border border-outline bg-surface px-gutter-md py-gutter-sm text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary">
+          <span id="reg-password-error" role="alert" data-design-text-token="body-sm" class="hidden font-body text-body-sm text-error">Geslo mora vsebovati vsaj 8 znakov.</span>
+        </label>
+
+        <!-- Confirm Password -->
+        <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-sm w-full">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Potrditev gesla</span>
+          <input id="reg-confirm" type="password" autocomplete="new-password" placeholder="Ponovite geslo" aria-describedby="reg-confirm-error" class="w-full rounded-lg border border-outline bg-surface px-gutter-md py-gutter-sm text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary">
+          <span id="reg-confirm-error" role="alert" data-design-text-token="body-sm" class="hidden font-body text-body-sm text-error">Gesli se ne ujemata.</span>
+        </label>
+
+        <!-- Submit -->
+        <button id="reg-submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full mt-gutter-sm inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[44px] rounded-lg bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change disabled:opacity-60">
+          <span id="reg-spinner" class="hidden material-symbols-outlined text-[18px] animate-spin" aria-hidden="true">progress_activity</span>
+          <span id="reg-label" data-design-text-token="label-lg" class="font-label text-label-lg">Ustvari račun</span>
+        </button>
+      </form>
+
+      <footer class="pt-gutter-md border-t border-outline text-center">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">
+          Že imate račun?
+          <a href="../prijava/Prijava.html" class="font-label text-label-lg text-primary hover:text-primary-hover ml-1">Prijava</a>
+        </p>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const form = document.getElementById('reg-form');
+      const fullname = document.getElementById('fullname');
+      const email = document.getElementById('reg-email');
+      const pw = document.getElementById('reg-password');
+      const confirm = document.getElementById('reg-confirm');
+      const submitBtn = document.getElementById('reg-submit');
+      const spinner = document.getElementById('reg-spinner');
+      const label = document.getElementById('reg-label');
+      const successBox = document.getElementById('reg-success');
+
+      function setError(input, errId, show) {
+        const errEl = document.getElementById(errId);
+        if (show) {
+          errEl.classList.remove('hidden');
+          input.setAttribute('aria-invalid', 'true');
+          input.classList.add('border-error');
+        } else {
+          errEl.classList.add('hidden');
+          input.removeAttribute('aria-invalid');
+          input.classList.remove('border-error');
+        }
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        let valid = true;
+
+        const nameOk = fullname.value.trim().length >= 3;
+        const emailOk = email.value.trim().includes('@') && email.value.trim().includes('.');
+        const pwOk = pw.value.length >= 8;
+        const confirmOk = confirm.value === pw.value && confirm.value.length > 0;
+
+        setError(fullname, 'fullname-error', !nameOk);
+        setError(email, 'reg-email-error', !emailOk);
+        setError(pw, 'reg-password-error', !pwOk);
+        setError(confirm, 'reg-confirm-error', !confirmOk);
+
+        valid = nameOk && emailOk && pwOk && confirmOk;
+        if (!valid) return;
+
+        submitBtn.disabled = true;
+        spinner.classList.remove('hidden');
+        label.textContent = 'Ustvarjanje računa ...';
+
+        setTimeout(function () {
+          spinner.classList.add('hidden');
+          successBox.classList.remove('hidden');
+          setTimeout(function () {
+            window.location.href = '../nadzorna-plosca/NadzornaPlosca.html';
+          }, 700);
+        }, 500);
+      });
+    })();
+  </script>
+
+
+</body></html>

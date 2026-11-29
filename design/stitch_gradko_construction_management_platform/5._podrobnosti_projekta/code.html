@@ -1,0 +1,480 @@
+<!DOCTYPE html><html lang="sl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Podrobnosti projekta — Gradko</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B45309',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#9B4500',
+        'on-primary-hover': '#FFFFFF',
+        'primary-container': '#FFEDE5',
+        'on-primary-container': '#532200',
+        'background': '#F1F5F9',
+        'on-background': '#1E293B',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E293B',
+        'surface-subtle': '#F8FAFC',
+        'on-surface-subtle': '#334155',
+        'surface-variant': '#E2E8F0',
+        'on-surface-variant': '#334155',
+        'on-surface-muted': '#475569',
+        'outline': '#CBD5E1',
+        'outline-strong': '#94A3B8',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#003916',
+        'warning': '#904D00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#4D2600',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+        'info': '#00497E',
+        'on-info': '#FFFFFF',
+        'info-container': '#EAF1FF',
+        'on-info-container': '#001D36',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden sticky top-0 z-30 bg-surface border-b border-outline px-gutter-md py-gutter-sm flex items-center justify-between">
+      <a href="../nadzorna-plosca/NadzornaPlosca.html" class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 18h20"></path>
+            <path d="M4 18v-3a8 8 0 0 1 16 0v3"></path>
+            <path d="M12 7V4"></path>
+            <path d="M9 11V7.5"></path>
+            <path d="M15 11V7.5"></path>
+          </svg>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Gradko</span>
+      </a>
+      <button type="button" id="mobile-menu-open" aria-label="Odpri navigacijo" class="w-11 h-11 rounded-lg border border-outline flex items-center justify-center text-on-surface hover:bg-surface-subtle">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+      </button>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="hidden fixed inset-0 z-40 lg:hidden">
+      <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-on-surface/40"></div>
+      <aside class="relative z-50 w-64 max-w-[80vw] min-h-[1024px] bg-surface border-r border-outline p-gutter-md flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 18h20"></path>
+                  <path d="M4 18v-3a8 8 0 0 1 16 0v3"></path>
+                  <path d="M12 7V4"></path>
+                  <path d="M9 11V7.5"></path>
+                  <path d="M15 11V7.5"></path>
+                </svg>
+              </div>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Gradko</span>
+            </div>
+            <button type="button" id="mobile-menu-close" aria-label="Zapri navigacijo" class="w-11 h-11 rounded-lg flex items-center justify-center text-on-surface-muted hover:bg-surface-subtle">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <nav aria-label="Glavna navigacija" class="flex flex-col gap-gutter-sm">
+            <a href="../nadzorna-plosca/NadzornaPlosca.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[44px] rounded-lg text-on-surface-subtle hover:bg-surface-subtle font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg">Nadzorna plošča</span>
+            </a>
+            <a href="../projekti/Projekti.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[44px] rounded-lg bg-primary-container text-on-primary-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">apartment</span>
+              <span data-design-text-token="label-lg">Projekti</span>
+            </a>
+            <a href="../nov-dnevni-vnos/NovDnevniVnos.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[44px] rounded-lg text-on-surface-subtle hover:bg-surface-subtle font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit_document</span>
+              <span data-design-text-token="label-lg">Gradbeni dnevnik</span>
+            </a>
+            <a href="../dnevno-porocilo/DnevnoPorocilo.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[44px] rounded-lg text-on-surface-subtle hover:bg-surface-subtle font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+              <span data-design-text-token="label-lg">Poročila</span>
+            </a>
+          </nav>
+        </div>
+        <div class="pt-gutter-md border-t border-outline">
+          <a href="../prijava/Prijava.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[44px] rounded-lg text-on-surface-muted hover:bg-surface-subtle hover:text-error font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-lg">Odjava</span>
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Desktop Left Sidebar -->
+    <aside class="hidden lg:flex lg:w-64 lg:shrink-0 bg-surface border-r border-outline min-h-[1024px] p-gutter-lg flex-col justify-between sticky top-0 self-start" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <a href="../nadzorna-plosca/NadzornaPlosca.html" class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 18h20"></path>
+              <path d="M4 18v-3a8 8 0 0 1 16 0v3"></path>
+              <path d="M12 7V4"></path>
+              <path d="M9 11V7.5"></path>
+              <path d="M15 11V7.5"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-none">Gradko</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted leading-tight mt-0.5">Gradbeni dnevnik</span>
+          </div>
+        </a>
+
+        <nav aria-label="Glavna navigacija" class="flex flex-col gap-gutter-sm">
+          <a href="../nadzorna-plosca/NadzornaPlosca.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg text-on-surface-subtle hover:bg-surface-subtle font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Nadzorna plošča</span>
+          </a>
+          <a href="../projekti/Projekti.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">apartment</span>
+            <span data-design-text-token="label-lg">Projekti</span>
+          </a>
+          <a href="../nov-dnevni-vnos/NovDnevniVnos.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg text-on-surface-subtle hover:bg-surface-subtle font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit_document</span>
+            <span data-design-text-token="label-lg">Gradbeni dnevnik</span>
+          </a>
+          <a href="../dnevno-porocilo/DnevnoPorocilo.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg text-on-surface-subtle hover:bg-surface-subtle font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg">Poročila</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-outline flex flex-col gap-gutter-md">
+        <div class="flex flex-col">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Marko Novak</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Vodja gradbišča</span>
+        </div>
+        <a href="../prijava/Prijava.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg text-on-surface-muted hover:bg-surface-subtle hover:text-error font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Odjava</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
+      <div class="max-w-[1120px] mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Breadcrumb + Header -->
+        <div class="flex flex-col gap-gutter-sm">
+          <a href="../projekti/Projekti.html" class="inline-flex items-center gap-1 min-h-[44px] font-label text-label-md text-on-surface-muted hover:text-primary self-start">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-md">Nazaj na projekte</span>
+          </a>
+
+          <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Poslovno-stanovanjski objekt Šiška</h1>
+              <span data-design-text-token="label-md" class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-lg bg-primary-container text-on-primary-container font-label text-label-md whitespace-nowrap">
+                <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+                V izvajanju
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <a href="../projekti/Projekti.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[44px] rounded-lg bg-surface text-on-surface border border-outline hover:bg-surface-subtle transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Uredi projekt</span>
+              </a>
+              <a href="../nov-dnevni-vnos/NovDnevniVnos.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[44px] rounded-lg bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Nov dnevni vnos</span>
+              </a>
+            </div>
+          </header>
+        </div>
+
+        <!-- Project Metadata Grid -->
+        <section class="bg-surface border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Lokacija</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Celovška cesta 142, Ljubljana</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Naročnik</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Investgradnja d.o.o.</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Datum začetka</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">14. 04. 2026</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Predviden zaključek</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">30. 11. 2026</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Skupne delovne ure</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">1.240 ur</span>
+            </div>
+          </div>
+
+          <div class="pt-gutter-md border-t border-outline flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Opis projekta</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-subtle max-w-prose text-pretty">
+              Novogradnja štirinadstropnega poslovno-stanovanjskega objekta s podzemno garažo v dveh etažah. Obseg del vključuje zemeljska dela, armiranobetonsko konstrukcijo, izvedbo toplotne fasade ter zunanjo ureditev dvorišča.
+            </p>
+          </div>
+        </section>
+
+        <!-- Daily Construction Entries -->
+        <section class="bg-surface border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Vnosi v gradbeni dnevnik</h2>
+            <span id="entries-count" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted tabular-nums whitespace-nowrap shrink-0">3 zadnji vnosi</span>
+          </header>
+
+          <div id="entries-toast" role="status" class="hidden rounded-lg border border-success bg-success-container px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-on-success-container" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-success-container">Dnevni vnos je bil izbrisan.</span>
+          </div>
+
+          <div id="entries-table-wrap" class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-subtle border-b border-outline">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-muted">Datum</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-muted">Vreme</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-muted">Povzetek opravljenih del</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-muted text-right">Delavci</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-muted text-right">Ure</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-muted text-right">Dejanja</th>
+                </tr>
+              </thead>
+              <tbody id="entries-tbody" class="divide-y divide-outline"></tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Daily Entries Cards -->
+          <div id="entries-mobile-list" class="md:hidden flex flex-col gap-gutter-md"></div>
+
+          <!-- Empty State for Daily Entries -->
+          <div id="entries-empty" class="hidden py-gutter-lg text-center flex flex-col items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[32px] text-on-surface-muted" aria-hidden="true">assignment_late</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Ni evidentiranih dnevnih vnosov</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted max-w-md">Za ta projekt še ni dodanih vnosov v gradbeni dnevnik.</p>
+            <a href="../nov-dnevni-vnos/NovDnevniVnos.html" class="mt-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[44px] rounded-lg bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span>Nov dnevni vnos</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Construction Site Photographs -->
+        <section class="bg-surface border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Fotografije gradbišča</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted whitespace-nowrap">Zadnji posnetki z objekta</span>
+          </header>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <figure class="flex flex-col gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCDl1tBC48yzeVDW5F_g64KJX_8Oo5GmsPaOsYMYY66Kz9CW_NmJibkZDZDKpLbPVQ0oEs3Dj8d1j3F_iif_EZqeavMBmmiJYoiLVtb8Ta06P-81kLCJlHkTh-2kwghliCBSfENrEXwZRMjTW3XMMVIo9rF6djMbVQbqwKf4OlAaD9veh3k4dz0U72QIb7ySaLzfgb5GkKCtRDSRVit0lvHxMoekZra3uzUMEF44qTe3SLBBWizIpAifCqgMBhx5fGm" alt="Betoniranje temeljne plošče in armatura" class="w-full h-48 object-cover rounded-lg border border-outline">
+              <figcaption data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">28. 11. 2026 · Betoniranje sektor B</figcaption>
+            </figure>
+            <figure class="flex flex-col gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD9ps1fipe8mmlUH0Ma5_bpTTvleKIbYGEJ3Fv81lB9VxbZSx6AF5v_gCFYXtL01sUz0zcHo_jTROg4I2cG7UWOtndVZUtofFEWW42pCG3u4tOKYXwJqLVfo7P3xnGNX46rx8KwTgG2rU2LdP6aBk7Vkg7AdZ8eKUEoR0LhQsHZqu-VhSJErNL6cFBvIivKbdBcIjwxQlBDVazqJL3IPZYLPdhBAWIQe94nFqQRwsuirxqGC3kIqUgIm4Jt2eo3" alt="Armiranobetonska konstrukcija objekta z žerjavom" class="w-full h-48 object-cover rounded-lg border border-outline">
+              <figcaption data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">26. 11. 2026 · Napredek konstrukcije</figcaption>
+            </figure>
+            <figure class="flex flex-col gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC-thuQI3kcFEattpRDltyqP1cEDhUROj1nvdH6o25YnIgds0rnpF6t0vV3NN_dtAP1BkCrqj6sPz7RN-NzZoDe1IcUUKg3dXwBr_pFUilZktgPTF9EGLHpNG56MxG39RtYR3UbCxfgszCBGR4tLYHB21K23bd-kj81VznR7JgAEOYcdHD75gRw-AVLLeFAoxP_HahGGMM0oH79Dqeqby2_NQ02aC3eipa0eQU7lxxL8PxvUG3OAC4sL0k" alt="Toplotna izolacija fasade in gradbeni oder" class="w-full h-48 object-cover rounded-lg border border-outline">
+              <figcaption data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">22. 11. 2026 · Priprava fasadnega odra</figcaption>
+            </figure>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Delete Daily Entry Confirmation Dialog -->
+  <div id="delete-entry-modal" role="dialog" aria-modal="true" aria-labelledby="delete-entry-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-on-surface/40">
+    <div class="bg-surface border border-outline rounded-lg w-full max-w-md p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-[24px] text-error shrink-0" aria-hidden="true">warning</span>
+        <div class="flex flex-col gap-1">
+          <h2 id="delete-entry-title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Izbris dnevnega vnosa</h2>
+          <p id="delete-entry-desc" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">Ali ste prepričani, da želite trajno izbrisati izbrani dnevni vnos?</p>
+        </div>
+      </div>
+      <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline">
+        <button type="button" id="cancel-delete-entry" class="px-gutter-md py-gutter-sm min-h-[44px] rounded-lg bg-surface text-on-surface border border-outline hover:bg-surface-subtle font-label text-label-lg">Prekliči</button>
+        <button type="button" id="confirm-delete-entry" class="px-gutter-md py-gutter-sm min-h-[44px] rounded-lg bg-error text-on-error hover:opacity-90 font-label text-label-lg">Izbriši vnos</button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let entries = [
+        { id: 1, date: '28. 11. 2026', weather: 'Oblačno, 6 °C', summary: 'Betoniranje temeljne plošče sektor B, vibriranje in kontrola armature.', workers: 14, hours: 112 },
+        { id: 2, date: '26. 11. 2026', weather: 'Delno oblačno, 8 °C', summary: 'Opaženje nosilnih stebrov v 2. nadstropju in geodetska kontrola osi.', workers: 11, hours: 88 },
+        { id: 3, date: '25. 11. 2026', weather: 'Jasno, 10 °C', summary: 'Vgradnja armaturnih košev in priprava elektro inštalacijskih prebojev.', workers: 12, hours: 96 }
+      ];
+      let deleteId = null;
+
+      const tbody = document.getElementById('entries-tbody');
+      const wrap = document.getElementById('entries-table-wrap');
+      const mobileList = document.getElementById('entries-mobile-list');
+      const emptyBox = document.getElementById('entries-empty');
+      const countEl = document.getElementById('entries-count');
+      const modal = document.getElementById('delete-entry-modal');
+      const toast = document.getElementById('entries-toast');
+
+      function renderEntries() {
+        tbody.innerHTML = '';
+        mobileList.innerHTML = '';
+        countEl.textContent = `${entries.length} zadnji vnosi`;
+        if (entries.length === 0) {
+          wrap.classList.add('hidden');
+          mobileList.classList.add('hidden');
+          emptyBox.classList.remove('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        mobileList.classList.remove('hidden');
+        emptyBox.classList.add('hidden');
+
+        entries.forEach(e => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-surface-subtle';
+          tr.innerHTML = `
+            <td class="px-gutter-md py-gutter-sm font-label text-label-lg text-on-surface tabular-nums whitespace-nowrap">${e.date}</td>
+            <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-muted whitespace-nowrap">${e.weather}</td>
+            <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">${e.summary}</td>
+            <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface text-right tabular-nums">${e.workers}</td>
+            <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface text-right tabular-nums">${e.hours}</td>
+            <td class="px-gutter-md py-gutter-sm text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-gutter-sm">
+                <a href="../dnevno-porocilo/DnevnoPorocilo.html" class="font-label text-label-md text-primary hover:text-primary-hover">Odpri poročilo</a>
+                <button type="button" data-del-entry="${e.id}" aria-label="Izbriši vnos" class="p-1.5 rounded-lg text-on-surface-muted hover:text-error hover:bg-error-container">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+
+          const card = document.createElement('article');
+          card.className = 'bg-surface-subtle border border-outline rounded-lg p-gutter-md flex flex-col gap-gutter-sm';
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-lg text-on-surface tabular-nums">${e.date}</span>
+              <span class="font-body text-body-sm text-on-surface-muted">${e.weather}</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface text-pretty">${e.summary}</p>
+            <div class="flex flex-wrap items-center gap-gutter-md font-body text-body-sm text-on-surface-subtle">
+              <span>Delavci: <strong class="font-label text-on-surface tabular-nums">${e.workers}</strong></span>
+              <span>Delovne ure: <strong class="font-label text-primary tabular-nums">${e.hours} ur</strong></span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline">
+              <a href="../dnevno-porocilo/DnevnoPorocilo.html" class="flex-1 inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[44px] rounded-lg bg-surface border border-outline font-label text-label-md text-primary hover:bg-surface-variant">Odpri poročilo</a>
+              <button type="button" data-del-entry="${e.id}" aria-label="Izbriši vnos" class="inline-flex items-center justify-center gap-1 px-gutter-md py-gutter-sm min-h-[44px] rounded-lg bg-surface border border-error font-label text-label-md text-error hover:bg-error-container">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                <span>Izbriši</span>
+              </button>
+            </div>
+          `;
+          mobileList.appendChild(card);
+        });
+
+        document.querySelectorAll('[data-del-entry]').forEach(btn => {
+          btn.addEventListener('click', function () {
+            deleteId = Number(this.getAttribute('data-del-entry'));
+            const item = entries.find(x => x.id === deleteId);
+            document.getElementById('delete-entry-desc').textContent = `Ali ste prepričani, da želite trajno izbrisati dnevni vnos z dne ${item.date}?`;
+            modal.classList.remove('hidden');
+          });
+        });
+      }
+
+      document.getElementById('cancel-delete-entry').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('confirm-delete-entry').addEventListener('click', () => {
+        entries = entries.filter(x => x.id !== deleteId);
+        modal.classList.add('hidden');
+        toast.classList.remove('hidden');
+        renderEntries();
+      });
+
+      const openBtn = document.getElementById('mobile-menu-open');
+      const closeBtn = document.getElementById('mobile-menu-close');
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+      if (openBtn) openBtn.addEventListener('click', () => drawer.classList.remove('hidden'));
+      if (closeBtn) closeBtn.addEventListener('click', () => drawer.classList.add('hidden'));
+      if (backdrop) backdrop.addEventListener('click', () => drawer.classList.add('hidden'));
+
+      renderEntries();
+    })();
+  </script>
+
+
+</body></html>
