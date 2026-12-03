@@ -10,6 +10,15 @@ import type {
   SitePhoto,
 } from '../types/gradko';
 import { supabase } from '../utils/supabase';
+import {
+  HOURS_MAX,
+  HOURS_MIN,
+  MATERIAL_QTY_MAX,
+  MATERIAL_QTY_MIN,
+  WORKERS_MAX,
+  WORKERS_MIN,
+  hasAtMostTwoDecimals,
+} from '../utils/numberValidation';
 
 const STORAGE_BUCKET = 'site-photos';
 const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024;
@@ -188,6 +197,40 @@ async function requireAuthenticatedUserId(): Promise<string> {
     throw new Error('Za to dejanje morate biti prijavljeni.');
   }
   return data.user.id;
+}
+
+function validateEntryNumericBounds(input: DailyEntryInput): void {
+  if (
+    !Number.isSafeInteger(input.workers) ||
+    input.workers < WORKERS_MIN ||
+    input.workers > WORKERS_MAX
+  ) {
+    throw new Error('Število delavcev mora biti celo število med 0 in 9.999.');
+  }
+
+  if (
+    !Number.isFinite(input.hours) ||
+    input.hours < HOURS_MIN ||
+    input.hours > HOURS_MAX ||
+    !hasAtMostTwoDecimals(input.hours)
+  ) {
+    throw new Error(
+      'Skupno število delovnih ur mora biti med 0 in 99.999,99 z največ dvema decimalnima mestoma.',
+    );
+  }
+
+  for (const mat of input.materials) {
+    if (
+      !Number.isFinite(mat.quantity) ||
+      mat.quantity < MATERIAL_QTY_MIN ||
+      mat.quantity > MATERIAL_QTY_MAX ||
+      !hasAtMostTwoDecimals(mat.quantity)
+    ) {
+      throw new Error(
+        `Količina materiala (${mat.name}) mora biti med 0,01 in 999.999,99 z največ dvema decimalnima mestoma.`,
+      );
+    }
+  }
 }
 
 async function uploadEntryPhotos(
@@ -389,6 +432,7 @@ class SupabaseGradkoRepository implements GradkoRepository {
   }
 
   async createEntry(input: DailyEntryInput): Promise<DailyEntry> {
+    validateEntryNumericBounds(input);
     const userId = await requireAuthenticatedUserId();
 
     const { data: entryData, error: entryError } = await supabase
@@ -434,6 +478,7 @@ class SupabaseGradkoRepository implements GradkoRepository {
   }
 
   async updateEntry(id: string, input: DailyEntryInput): Promise<DailyEntry> {
+    validateEntryNumericBounds(input);
     const userId = await requireAuthenticatedUserId();
 
     const { error: updateError } = await supabase

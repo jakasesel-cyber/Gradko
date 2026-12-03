@@ -5,6 +5,11 @@ import { Camera, Plus, Trash2, X } from 'lucide-react';
 import { useGradko } from '../context/GradkoContext';
 import type { MaterialItem, MaterialUnit, SitePhoto } from '../types/gradko';
 import { formatDateSl } from '../utils/formatters';
+import {
+  parseMaterialQuantity,
+  parseWorkHours,
+  parseWorkersCount,
+} from '../utils/numberValidation';
 import { AlertBanner } from '../components/ui/AlertBanner';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -72,6 +77,15 @@ export function DailyEntryFormPage() {
   const [successMessage, setSuccessMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const [projectError, setProjectError] = useState('');
+  const [dateError, setDateError] = useState('');
+  const [workersError, setWorkersError] = useState('');
+  const [hoursError, setHoursError] = useState('');
+  const [descriptionError, setDescriptionError] = useState('');
+  const [materialErrors, setMaterialErrors] = useState<
+    Record<string, { name?: string; quantity?: string }>
+  >({});
+
   useEffect(() => {
     if (existingEntry) {
       setProjectId(existingEntry.projectId);
@@ -110,6 +124,12 @@ export function DailyEntryFormPage() {
 
   const handleRemoveMaterial = (rowId: string) => {
     setMaterials((prev) => prev.filter((item) => item.id !== rowId));
+    setMaterialErrors((prev) => {
+      if (!prev[rowId]) return prev;
+      const next = { ...prev };
+      delete next[rowId];
+      return next;
+    });
   };
 
   const handleMaterialChange = (
@@ -120,6 +140,16 @@ export function DailyEntryFormPage() {
     setMaterials((prev) =>
       prev.map((row) => (row.id === rowId ? { ...row, [field]: value } : row)),
     );
+    if (field === 'name' || field === 'quantity') {
+      setMaterialErrors((prev) => {
+        const existing = prev[rowId];
+        if (!existing?.[field]) return prev;
+        return {
+          ...prev,
+          [rowId]: { ...existing, [field]: undefined },
+        };
+      });
+    }
   };
 
   const handlePhotoUpload = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -174,44 +204,80 @@ export function DailyEntryFormPage() {
     e.preventDefault();
     setErrorMessage('');
     setSuccessMessage('');
+    setProjectError('');
+    setDateError('');
+    setWorkersError('');
+    setHoursError('');
+    setDescriptionError('');
+    setMaterialErrors({});
 
-    const workerCount = Number(workers);
-    const totalHours = Number(hours);
+    let hasErrors = false;
 
     if (!projectId) {
-      setErrorMessage('Izberite gradbeni projekt.');
-      return;
+      setProjectError('Izberite gradbeni projekt.');
+      hasErrors = true;
     }
 
     if (!date) {
-      setErrorMessage('Izberite veljaven datum vnosa.');
-      return;
+      setDateError('Izberite veljaven datum vnosa.');
+      hasErrors = true;
     }
 
-    if (!description.trim() || workerCount < 1 || totalHours < 1) {
-      setErrorMessage(
-        'Izpolnite vsa obvezna polja (opis opravljenih del, število delavcev in delovne ure).',
-      );
-      return;
+    const workersResult = parseWorkersCount(workers);
+    if (!workersResult.ok) {
+      setWorkersError(workersResult.error);
+      hasErrors = true;
+    }
+
+    const hoursResult = parseWorkHours(hours);
+    if (!hoursResult.ok) {
+      setHoursError(hoursResult.error);
+      hasErrors = true;
+    }
+
+    if (!description.trim()) {
+      setDescriptionError('Vnesite opis opravljenih del.');
+      hasErrors = true;
     }
 
     const validMaterials: MaterialItem[] = [];
+    const nextMaterialErrors: Record<string, { name?: string; quantity?: string }> = {};
+
     for (const row of materials) {
       const trimmedName = row.name.trim();
-      const qty = Number(row.quantity);
-      if (!trimmedName && !row.quantity) continue;
-      if (!trimmedName || !Number.isFinite(qty) || qty <= 0) {
-        setErrorMessage(
-          'Pri vsakem dodanem materialu vnesite naziv materiala in pozitivno količino.',
-        );
-        return;
+      const trimmedQty = row.quantity.trim();
+      if (!trimmedName && !trimmedQty) continue;
+
+      const rowErr: { name?: string; quantity?: string } = {};
+      if (!trimmedName) {
+        rowErr.name = 'Vnesite naziv materiala.';
       }
-      validMaterials.push({
-        id: row.id,
-        name: trimmedName,
-        quantity: qty,
-        unit: row.unit,
-      });
+
+      const qtyResult = parseMaterialQuantity(row.quantity);
+      if (!qtyResult.ok) {
+        rowErr.quantity = qtyResult.error;
+      }
+
+      if (rowErr.name || rowErr.quantity) {
+        nextMaterialErrors[row.id] = rowErr;
+        hasErrors = true;
+      } else if (qtyResult.ok) {
+        validMaterials.push({
+          id: row.id,
+          name: trimmedName,
+          quantity: qtyResult.value,
+          unit: row.unit,
+        });
+      }
+    }
+
+    if (Object.keys(nextMaterialErrors).length > 0) {
+      setMaterialErrors(nextMaterialErrors);
+    }
+
+    if (hasErrors || !workersResult.ok || !hoursResult.ok) {
+      setErrorMessage('Preverite označena polja in odpravite napake pred shranjevanjem.');
+      return;
     }
 
     setSubmitting(true);
@@ -221,8 +287,8 @@ export function DailyEntryFormPage() {
         projectId,
         date,
         weather: weather.trim() || 'Ni podatka',
-        workers: workerCount,
-        hours: totalHours,
+        workers: workersResult.value,
+        hours: hoursResult.value,
         description: description.trim(),
         materials: validMaterials,
         photos,
@@ -294,7 +360,11 @@ export function DailyEntryFormPage() {
               <SelectField
                 label="Projekt"
                 value={projectId}
-                onChange={(e) => setProjectId(e.target.value)}
+                onChange={(e) => {
+                  setProjectId(e.target.value);
+                  if (projectError) setProjectError('');
+                }}
+                error={projectError}
                 className="md:col-span-2"
               >
                 {projects.map((project) => (
@@ -308,7 +378,11 @@ export function DailyEntryFormPage() {
                 label="Datum"
                 type="date"
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
+                onChange={(e) => {
+                  setDate(e.target.value);
+                  if (dateError) setDateError('');
+                }}
+                error={dateError}
                 className="tabular-nums"
               />
             </div>
@@ -323,18 +397,28 @@ export function DailyEntryFormPage() {
               />
               <InputField
                 label="Število delavcev"
-                type="number"
-                min={1}
+                type="text"
+                inputMode="numeric"
+                placeholder="0"
                 value={workers}
-                onChange={(e) => setWorkers(e.target.value)}
+                onChange={(e) => {
+                  setWorkers(e.target.value);
+                  if (workersError) setWorkersError('');
+                }}
+                error={workersError}
                 className="tabular-nums"
               />
               <InputField
                 label="Skupno število delovnih ur"
-                type="number"
-                min={1}
+                type="text"
+                inputMode="decimal"
+                placeholder="0,00"
                 value={hours}
-                onChange={(e) => setHours(e.target.value)}
+                onChange={(e) => {
+                  setHours(e.target.value);
+                  if (hoursError) setHoursError('');
+                }}
+                error={hoursError}
                 className="tabular-nums"
               />
             </div>
@@ -343,7 +427,11 @@ export function DailyEntryFormPage() {
               label="Opis opravljenih del"
               rows={4}
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                if (descriptionError) setDescriptionError('');
+              }}
+              error={descriptionError}
               placeholder="Podrobno opišite izvedena gradbena dela ..."
             />
 
@@ -374,10 +462,12 @@ export function DailyEntryFormPage() {
                     Seznam porabljenega materiala je prazen. Za dodajanje kliknite »Dodaj material«.
                   </p>
                 ) : (
-                  materials.map((row, index) => (
+                  materials.map((row, index) => {
+                    const rowError = materialErrors[row.id];
+                    return (
                     <div
                       key={row.id}
-                      className="grid grid-cols-1 sm:grid-cols-12 gap-gutter-sm items-end p-gutter-sm sm:p-0 rounded-lg border border-outline sm:border-0 bg-surface-subtle sm:bg-transparent"
+                      className="grid grid-cols-1 sm:grid-cols-12 gap-gutter-sm items-start p-gutter-sm sm:p-0 rounded-lg border border-outline sm:border-0 bg-surface-subtle sm:bg-transparent"
                     >
                       <label className="sm:col-span-6 flex flex-col gap-1">
                         <span className="font-label text-label-md text-on-surface-muted">
@@ -388,8 +478,19 @@ export function DailyEntryFormPage() {
                           value={row.name}
                           onChange={(e) => handleMaterialChange(row.id, 'name', e.target.value)}
                           placeholder="Naziv materiala"
-                          className="w-full rounded-lg border border-outline bg-surface px-gutter-md py-gutter-sm min-h-[44px] sm:min-h-[40px] text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary"
+                          aria-invalid={Boolean(rowError?.name)}
+                          className={[
+                            'w-full rounded-lg border bg-surface px-gutter-md py-gutter-sm min-h-[44px] sm:min-h-[40px] text-body-md text-on-surface focus:ring-1',
+                            rowError?.name
+                              ? 'border-error focus:border-error focus:ring-error'
+                              : 'border-outline focus:border-primary focus:ring-primary',
+                          ].join(' ')}
                         />
+                        {rowError?.name && (
+                          <p role="alert" className="font-body text-body-sm text-error">
+                            {rowError.name}
+                          </p>
+                        )}
                       </label>
 
                       <label className="sm:col-span-3 flex flex-col gap-1">
@@ -397,14 +498,24 @@ export function DailyEntryFormPage() {
                           Količina
                         </span>
                         <input
-                          type="number"
-                          step="0.1"
-                          min="0"
+                          type="text"
+                          inputMode="decimal"
                           value={row.quantity}
                           onChange={(e) => handleMaterialChange(row.id, 'quantity', e.target.value)}
-                          placeholder="0"
-                          className="w-full rounded-lg border border-outline bg-surface px-gutter-md py-gutter-sm min-h-[44px] sm:min-h-[40px] text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary tabular-nums"
+                          placeholder="0,00"
+                          aria-invalid={Boolean(rowError?.quantity)}
+                          className={[
+                            'w-full rounded-lg border bg-surface px-gutter-md py-gutter-sm min-h-[44px] sm:min-h-[40px] text-body-md text-on-surface focus:ring-1 tabular-nums',
+                            rowError?.quantity
+                              ? 'border-error focus:border-error focus:ring-error'
+                              : 'border-outline focus:border-primary focus:ring-primary',
+                          ].join(' ')}
                         />
+                        {rowError?.quantity && (
+                          <p role="alert" className="font-body text-body-sm text-error">
+                            {rowError.quantity}
+                          </p>
+                        )}
                       </label>
 
                       <label className="sm:col-span-2 flex flex-col gap-1">
@@ -426,7 +537,7 @@ export function DailyEntryFormPage() {
                         </select>
                       </label>
 
-                      <div className="sm:col-span-1 flex justify-end">
+                      <div className="sm:col-span-1 flex justify-end sm:pt-[22px]">
                         <button
                           type="button"
                           onClick={() => handleRemoveMaterial(row.id)}
@@ -437,7 +548,8 @@ export function DailyEntryFormPage() {
                         </button>
                       </div>
                     </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             </section>

@@ -136,8 +136,8 @@ create table if not exists public.daily_entries (
   report_number text not null default '',
   date date not null,
   weather text not null default '',
-  workers integer not null default 0 check (workers >= 0),
-  hours numeric(8,2) not null default 0 check (hours >= 0),
+  workers integer not null default 0 check (workers >= 0 and workers <= 9999),
+  hours numeric(8,2) not null default 0 check (hours >= 0 and hours <= 99999.99),
   description text not null default '',
   notes text not null default '',
   site_manager_name text not null default '',
@@ -263,7 +263,7 @@ create table if not exists public.materials (
   entry_id uuid not null references public.daily_entries(id) on delete cascade,
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   name text not null,
-  quantity numeric(10,2) not null default 0 check (quantity >= 0),
+  quantity numeric(10,2) not null default 0 check (quantity >= 0.01 and quantity <= 999999.99),
   unit text not null check (unit in ('m³', 't', 'kg', 'm²', 'm', 'kos'))
 );
 
