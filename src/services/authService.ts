@@ -6,6 +6,7 @@ import type {
   UserSession,
 } from '../types/gradko';
 import { supabase } from '../utils/supabase';
+import { evaluatePassword } from '../utils/passwordValidation';
 
 export interface AuthService {
   getSession(): Promise<UserSession | null>;
@@ -45,8 +46,8 @@ function translateAuthError(message: string): string {
   if (lower.includes('user already registered')) {
     return 'Uporabnik s tem e-poštnim naslovom je že registriran.';
   }
-  if (lower.includes('password should be at least')) {
-    return 'Geslo je prekratko. Uporabite vsaj 8 znakov.';
+  if (lower.includes('password should be at least') || lower.includes('weak_password')) {
+    return 'Geslo ne izpolnjuje vseh varnostnih zahtev (najmanj 8 znakov, velika in mala črka, številka ter poseben znak).';
   }
   if (lower.includes('email rate limit')) {
     return 'Dosežena je začasna omejitev pošiljanja potrditvenih e-poštnih sporočil v Supabase. Počakajte nekaj minut in poskusite znova.';
@@ -111,8 +112,11 @@ class SupabaseAuthService implements AuthService {
     if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
       throw new Error('Vnesite veljaven e-poštni naslov.');
     }
-    if (!payload.password || payload.password.length < 8) {
-      throw new Error('Geslo mora vsebovati vsaj 8 znakov.');
+    const passwordEval = evaluatePassword(payload.password ?? '');
+    if (!passwordEval.isValid) {
+      throw new Error(
+        passwordEval.firstError ?? 'Geslo ne izpolnjuje vseh varnostnih zahtev.',
+      );
     }
 
     const { data, error } = await supabase.auth.signUp({
