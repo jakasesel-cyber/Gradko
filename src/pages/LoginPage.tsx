@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
@@ -21,8 +21,19 @@ export function LoginPage() {
   const [globalError, setGlobalError] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [resettingPassword, setResettingPassword] = useState(false);
+  const [resetCooldownSec, setResetCooldownSec] = useState(0);
+
+  useEffect(() => {
+    if (resetCooldownSec <= 0) return;
+    const timer = window.setTimeout(() => {
+      setResetCooldownSec((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [resetCooldownSec]);
 
   const handleForgotPassword = async () => {
+    if (resettingPassword || resetCooldownSec > 0) return;
     setEmailError('');
     setGlobalError('');
     setInfoMessage('');
@@ -34,15 +45,19 @@ export function LoginPage() {
       return;
     }
 
+    setResettingPassword(true);
     try {
       const msg = await requestPasswordReset(trimmedEmail);
       setInfoMessage(msg);
+      setResetCooldownSec(30);
     } catch (err) {
       setGlobalError(
         err instanceof Error
           ? err.message
           : 'Pošiljanje povezave za ponastavitev gesla ni uspelo.',
       );
+    } finally {
+      setResettingPassword(false);
     }
   };
 
@@ -147,9 +162,14 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={handleForgotPassword}
-                  className="font-label text-label-md text-primary hover:text-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded"
+                  disabled={resettingPassword || resetCooldownSec > 0}
+                  className="font-label text-label-md text-primary hover:text-primary-hover disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded"
                 >
-                  Pozabljeno geslo?
+                  {resettingPassword
+                    ? 'Pošiljanje ...'
+                    : resetCooldownSec > 0
+                      ? `Počakajte (${resetCooldownSec} s)`
+                      : 'Pozabljeno geslo?'}
                 </button>
               }
               rightElement={

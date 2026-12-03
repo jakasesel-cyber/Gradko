@@ -15,6 +15,7 @@ import type {
 
 interface GradkoContextValue {
   session: UserSession | null;
+  isPasswordRecovery: boolean;
   isLoadingAuth: boolean;
   isLoadingData: boolean;
   dataError: string | null;
@@ -24,6 +25,7 @@ interface GradkoContextValue {
   register: (payload: RegisterPayload) => Promise<RegisterResult>;
   logout: () => Promise<void>;
   requestPasswordReset: (email: string) => Promise<string>;
+  updatePassword: (newPassword: string) => Promise<void>;
   createProject: (input: ProjectInput) => Promise<Project>;
   updateProject: (id: string, input: ProjectInput) => Promise<Project>;
   deleteProject: (id: string) => Promise<void>;
@@ -38,6 +40,7 @@ const GradkoContext = createContext<GradkoContextValue | null>(null);
 
 export function GradkoProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<UserSession | null>(null);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState<boolean>(false);
   const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(true);
   const [isLoadingData, setIsLoadingData] = useState<boolean>(false);
   const [dataError, setDataError] = useState<string | null>(null);
@@ -60,11 +63,15 @@ export function GradkoProvider({ children }: { children: ReactNode }) {
         }
       });
 
-    const unsubscribe = authService.onAuthStateChange((nextSession) => {
-      if (active) {
-        setSession(nextSession);
-        setIsLoadingAuth(false);
+    const unsubscribe = authService.onAuthStateChange((nextSession, event) => {
+      if (!active) return;
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsPasswordRecovery(true);
+      } else if (event === 'SIGNED_OUT') {
+        setIsPasswordRecovery(false);
       }
+      setSession(nextSession);
+      setIsLoadingAuth(false);
     });
 
     return () => {
@@ -130,6 +137,7 @@ export function GradkoProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await authService.logout();
+    setIsPasswordRecovery(false);
     setSession(null);
     setProjects([]);
     setEntries([]);
@@ -137,6 +145,10 @@ export function GradkoProvider({ children }: { children: ReactNode }) {
 
   const requestPasswordReset = useCallback(async (email: string) => {
     return authService.requestPasswordReset(email);
+  }, []);
+
+  const updatePassword = useCallback(async (newPassword: string) => {
+    await authService.updatePassword(newPassword);
   }, []);
 
   const createProject = useCallback(async (input: ProjectInput) => {
@@ -200,6 +212,7 @@ export function GradkoProvider({ children }: { children: ReactNode }) {
   const value = useMemo<GradkoContextValue>(
     () => ({
       session,
+      isPasswordRecovery,
       isLoadingAuth,
       isLoadingData,
       dataError,
@@ -209,6 +222,7 @@ export function GradkoProvider({ children }: { children: ReactNode }) {
       register,
       logout,
       requestPasswordReset,
+      updatePassword,
       createProject,
       updateProject,
       deleteProject,
@@ -220,6 +234,7 @@ export function GradkoProvider({ children }: { children: ReactNode }) {
     }),
     [
       session,
+      isPasswordRecovery,
       isLoadingAuth,
       isLoadingData,
       dataError,
@@ -229,6 +244,7 @@ export function GradkoProvider({ children }: { children: ReactNode }) {
       register,
       logout,
       requestPasswordReset,
+      updatePassword,
       createProject,
       updateProject,
       deleteProject,

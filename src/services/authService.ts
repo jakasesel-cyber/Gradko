@@ -1,4 +1,4 @@
-import type { User } from '@supabase/supabase-js';
+import type { AuthChangeEvent, User } from '@supabase/supabase-js';
 import type {
   LoginCredentials,
   RegisterPayload,
@@ -10,11 +10,14 @@ import { evaluatePassword } from '../utils/passwordValidation';
 
 export interface AuthService {
   getSession(): Promise<UserSession | null>;
-  onAuthStateChange(callback: (session: UserSession | null) => void): () => void;
+  onAuthStateChange(
+    callback: (session: UserSession | null, event: AuthChangeEvent) => void,
+  ): () => void;
   login(credentials: LoginCredentials): Promise<UserSession>;
   register(payload: RegisterPayload): Promise<RegisterResult>;
   logout(): Promise<void>;
   requestPasswordReset(email: string): Promise<string>;
+  updatePassword(newPassword: string): Promise<void>;
 }
 
 function mapUserToSession(user: User): UserSession {
@@ -49,6 +52,15 @@ function translateAuthError(message: string): string {
   if (lower.includes('password should be at least') || lower.includes('weak_password')) {
     return 'Geslo ne izpolnjuje vseh varnostnih zahtev (najmanj 8 znakov, velika in mala črka, številka ter poseben znak).';
   }
+  if (
+    lower.includes('same_password') ||
+    lower.includes('different from the old password')
+  ) {
+    return 'Novo geslo se mora razlikovati od prejšnjega gesla.';
+  }
+  if (lower.includes('auth session missing') || lower.includes('session_not_found')) {
+    return 'Obnovitvena seja je potekla ali ni veljavna. Zahtevajte novo povezavo za ponastavitev gesla.';
+  }
   if (lower.includes('email rate limit')) {
     return 'Dosežena je začasna omejitev pošiljanja potrditvenih e-poštnih sporočil v Supabase. Počakajte nekaj minut in poskusite znova.';
   }
@@ -67,11 +79,13 @@ class SupabaseAuthService implements AuthService {
     return mapUserToSession(data.session.user);
   }
 
-  onAuthStateChange(callback: (session: UserSession | null) => void): () => void {
+  onAuthStateChange(
+    callback: (session: UserSession | null, event: AuthChangeEvent) => void,
+  ): () => void {
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      callback(session?.user ? mapUserToSession(session.user) : null);
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      callback(session?.user ? mapUserToSession(session.user) : null, event);
     });
 
     return () => {
@@ -149,15 +163,36 @@ class SupabaseAuthService implements AuthService {
 
   async requestPasswordReset(email: string): Promise<string> {
     const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
+      throw new Error('Vnesite veljaven e-poštni naslov.');
+    }
+
     const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-      redirectTo: `${window.location.origin}/prijava`,
+      redirectTo: `${window.location.origin}/ponastavitev-gesla`,
     });
 
     if (error) {
       throw new Error(translateAuthError(error.message));
     }
 
-    return `Povezava za ponastavitev gesla je bila poslana na ${normalizedEmail}.`;
+    return 'Če račun s tem e-poštnim naslovom obstaja, boste prejeli povezavo za ponastavitev gesla.';
+  }
+
+  async updatePassword(newPassword: string): Promise<void> {
+    const passwordEval = evaluatePassword(newPassword ?? '');
+    if (!passwordEval.isValid) {
+      throw new Error(
+        passwordEval.firstError ?? 'Geslo ne izpolnjuje vseh varnostnih zahtev.',
+      );
+    }
+
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
+
+    if (error) {
+      throw new Error(translateAuthError(error.message));
+    }
   }
 }
 

@@ -10,6 +10,7 @@ import { LoginPage } from './pages/LoginPage';
 import { ProjectDetailsPage } from './pages/ProjectDetailsPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
 
 function WithAppShell({ children }: { children: ReactNode }) {
   const { session, isLoadingAuth } = useGradko();
@@ -37,6 +38,7 @@ export function App() {
           <Route path="/" element={<Navigate to="/prijava" replace />} />
           <Route path="/prijava" element={<LoginPage />} />
           <Route path="/registracija" element={<RegisterPage />} />
+          <Route path="/ponastavitev-gesla" element={<ResetPasswordPage />} />
 
           <Route
             path="/nadzorna-plosca"

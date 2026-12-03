@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, Circle, Eye, EyeOff } from 'lucide-react';
+import { Check, Eye, EyeOff } from 'lucide-react';
 import { useGradko } from '../context/GradkoContext';
 import { evaluatePassword } from '../utils/passwordValidation';
 import { GradkoLogo } from '../components/brand/GradkoLogo';
@@ -9,6 +9,7 @@ import { AlertBanner } from '../components/ui/AlertBanner';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { InputField } from '../components/ui/FormFields';
+import { PasswordStrengthChecklist } from '../components/ui/PasswordStrengthChecklist';
 
 interface RegisterErrors {
   fullName?: string;
@@ -46,26 +47,6 @@ export function RegisterPage() {
     passwordEval.isValid &&
     passwordsMatch &&
     !submitting;
-
-  const strengthPercent = Math.round(
-    (passwordEval.metCount / passwordEval.totalCount) * 100,
-  );
-
-  const strengthColorClass =
-    passwordEval.metCount <= 2
-      ? 'bg-error'
-      : passwordEval.metCount < passwordEval.totalCount
-        ? 'bg-warning'
-        : 'bg-success';
-
-  const strengthLabel =
-    password.length === 0
-      ? 'Vnesite geslo'
-      : passwordEval.metCount <= 2
-        ? 'Šibko geslo'
-        : passwordEval.metCount < passwordEval.totalCount
-          ? 'Srednje geslo'
-          : 'Močno geslo';
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -217,48 +198,7 @@ export function RegisterPage() {
               />
 
               {/* Vizualni indikator izpolnjevanja zahtev */}
-              <div className="rounded-lg border border-outline bg-surface-subtle p-gutter-sm flex flex-col gap-gutter-sm">
-                <div className="flex items-center justify-between gap-gutter-sm">
-                  <span className="font-label text-label-md text-on-surface-subtle">
-                    {strengthLabel}
-                  </span>
-                  <span className="font-label text-label-md text-on-surface-muted tabular-nums">
-                    {passwordEval.metCount}/{passwordEval.totalCount}
-                  </span>
-                </div>
-
-                <div
-                  className="h-1.5 w-full rounded-full bg-surface-variant overflow-hidden"
-                  role="progressbar"
-                  aria-valuenow={passwordEval.metCount}
-                  aria-valuemin={0}
-                  aria-valuemax={passwordEval.totalCount}
-                  aria-label="Izpolnjenost zahtev za geslo"
-                >
-                  <div
-                    className={`h-full transition-all duration-state-change ${strengthColorClass}`}
-                    style={{ width: `${strengthPercent}%` }}
-                  />
-                </div>
-
-                <ul className="flex flex-col gap-1" aria-label="Zahteve za geslo">
-                  {passwordEval.rules.map((rule) => (
-                    <li
-                      key={rule.id}
-                      className={`flex items-center gap-gutter-sm font-body text-body-sm ${
-                        rule.met ? 'text-success' : 'text-on-surface-muted'
-                      }`}
-                    >
-                      {rule.met ? (
-                        <Check className="w-4 h-4 shrink-0 text-success" aria-hidden="true" />
-                      ) : (
-                        <Circle className="w-4 h-4 shrink-0 text-outline-strong" aria-hidden="true" />
-                      )}
-                      <span>{rule.label}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <PasswordStrengthChecklist password={password} />
             </div>
 
             <div className="flex flex-col gap-1">
