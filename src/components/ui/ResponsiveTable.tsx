@@ -26,7 +26,7 @@ export function ResponsiveTable<T>({
 }: ResponsiveTableProps<T>) {
   return (
     <>
-      <div className={`hidden lg:block ${tableWrapperClassName}`}>
+      <div className={`hidden xl:block ${tableWrapperClassName}`}>
         <table className="w-full min-w-[640px] text-left border-collapse">
           <thead className="bg-surface-subtle border-b border-outline">
             <tr>
@@ -73,7 +73,7 @@ export function ResponsiveTable<T>({
         </table>
       </div>
 
-      <div className="lg:hidden flex flex-col gap-gutter-md">
+      <div className="xl:hidden flex flex-col gap-gutter-md">
         {items.map((item) => (
           <div key={getKey(item)}>{renderMobileCard(item)}</div>
         ))}

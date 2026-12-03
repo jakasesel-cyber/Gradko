@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Project, ProjectInput, ProjectStatus } from '../../types/gradko';
 import { isValidSlOrIsoDate, toIsoDate } from '../../utils/formatters';
+import { AlertBanner } from '../ui/AlertBanner';
 import { Button } from '../ui/Button';
 import { InputField, SelectField, TextareaField } from '../ui/FormFields';
 import { Modal } from '../ui/Modal';
@@ -31,11 +32,15 @@ export function ProjectFormModal({ open, project, onClose, onSave }: ProjectForm
   const [status, setStatus] = useState<ProjectStatus>('Načrtovano');
   const [description, setDescription] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
+  const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const submitLockRef = useRef(false);
 
   useEffect(() => {
     if (!open) return;
     setErrors({});
+    setSubmitError('');
+    submitLockRef.current = false;
     if (project) {
       setName(project.name);
       setLocation(project.location);
@@ -59,6 +64,8 @@ export function ProjectFormModal({ open, project, onClose, onSave }: ProjectForm
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitLockRef.current || submitting) return;
+    setSubmitError('');
     const nextErrors: FormErrors = {};
 
     const startIso = toIsoDate(startDate);
@@ -81,6 +88,7 @@ export function ProjectFormModal({ open, project, onClose, onSave }: ProjectForm
       return;
     }
 
+    submitLockRef.current = true;
     setSubmitting(true);
     try {
       await onSave(
@@ -97,7 +105,14 @@ export function ProjectFormModal({ open, project, onClose, onSave }: ProjectForm
         project?.id,
       );
       onClose();
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'Shranjevanje projekta ni uspelo. Preverite internetno povezavo in poskusite znova.',
+      );
     } finally {
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   };
@@ -105,6 +120,14 @@ export function ProjectFormModal({ open, project, onClose, onSave }: ProjectForm
   return (
     <Modal open={open} onClose={onClose} title={project ? 'Uredi projekt' : 'Nov projekt'}>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-gutter-md">
+        {submitError && (
+          <AlertBanner
+            tone="error"
+            title="Shranjevanje ni uspelo"
+            message={submitError}
+            onClose={() => setSubmitError('')}
+          />
+        )}
         <InputField
           label="Naziv projekta"
           value={name}

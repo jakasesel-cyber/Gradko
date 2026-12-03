@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Camera, Plus, Trash2, X } from 'lucide-react';
@@ -76,6 +76,7 @@ export function DailyEntryFormPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const submitLockRef = useRef(false);
 
   const [projectError, setProjectError] = useState('');
   const [dateError, setDateError] = useState('');
@@ -202,6 +203,7 @@ export function DailyEntryFormPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitLockRef.current || submitting) return;
     setErrorMessage('');
     setSuccessMessage('');
     setProjectError('');
@@ -280,6 +282,7 @@ export function DailyEntryFormPage() {
       return;
     }
 
+    submitLockRef.current = true;
     setSubmitting(true);
     try {
       const selectedProject = projects.find((p) => p.id === projectId);
@@ -303,10 +306,17 @@ export function DailyEntryFormPage() {
 
       setSuccessMessage('Dnevni vnos je uspešno shranjen. Preusmerjanje na dnevno poročilo ...');
       window.setTimeout(() => {
+        submitLockRef.current = false;
+        setSubmitting(false);
         navigate(`/porocila/${saved.id}`);
       }, 500);
-    } catch {
-      setErrorMessage('Shranjevanje dnevnega vnosa ni uspelo. Poskusite znova.');
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : 'Shranjevanje dnevnega vnosa ni uspelo. Preverite internetno povezavo in poskusite znova.',
+      );
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   };
