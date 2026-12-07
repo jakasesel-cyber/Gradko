@@ -68,7 +68,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-background text-on-surface">
+    <div className="min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden print-layout-reset flex flex-col lg:flex-row bg-background text-on-surface">
       {/* Mobilna zgornja vrstica */}
       <header className="no-print lg:hidden sticky top-0 z-30 bg-surface border-b border-outline px-gutter-md py-gutter-sm flex items-center justify-between">
         <NavLink to="/nadzorna-plosca" aria-label="Gradko — Nadzorna plošča">
@@ -129,7 +129,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       )}
 
       {/* Namizna leva stranska vrstica */}
-      <aside className="no-print hidden lg:flex lg:w-64 lg:shrink-0 bg-surface border-r border-outline min-h-screen p-gutter-lg flex-col justify-between sticky top-0 self-start">
+      <aside className="no-print hidden lg:flex lg:w-64 lg:shrink-0 lg:h-[100dvh] lg:overflow-y-auto bg-surface border-r border-outline p-gutter-lg flex-col justify-between">
         <div className="flex flex-col gap-gutter-xl">
           <NavLink to="/nadzorna-plosca">
             <GradkoLogo subtitle="Gradbeni dnevnik" size="md" />
@@ -156,7 +156,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Glavna vsebina */}
-      <main className="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
+      <main className="flex-1 min-w-0 lg:h-[100dvh] lg:overflow-y-auto print-layout-reset p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         {dataError && (
           <div className="max-w-[1120px] mx-auto mb-gutter-lg">
             <AlertBanner

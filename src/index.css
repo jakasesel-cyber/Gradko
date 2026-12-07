@@ -5,7 +5,7 @@
 @layer base {
   html,
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: #f1f5f9;
     color: #1e293b;
   }
@@ -21,6 +21,13 @@
   body {
     background-color: #ffffff !important;
     color: #1e293b !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .print-layout-reset {
+    height: auto !important;
+    overflow: visible !important;
   }
 
   .no-print {
