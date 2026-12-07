@@ -108,13 +108,23 @@ export function DailyEntryFormPage() {
       return;
     }
 
+    if (isLoadingData) return;
+
     const queryProjectId = searchParams.get('projekt');
-    if (queryProjectId && projects.some((p) => p.id === queryProjectId)) {
-      setProjectId(queryProjectId);
+    if (queryProjectId) {
+      if (projects.some((p) => p.id === queryProjectId)) {
+        setProjectId(queryProjectId);
+        setProjectError('');
+      } else {
+        setProjectError('Izbrani projekt ne obstaja ali nimate dovoljenja za dostop do njega.');
+        if (!projectId && projects.length > 0) {
+          setProjectId(projects[0].id);
+        }
+      }
     } else if (!projectId && projects.length > 0) {
       setProjectId(projects[0].id);
     }
-  }, [existingEntry, projects, searchParams, projectId]);
+  }, [existingEntry, projects, searchParams, projectId, isLoadingData]);
 
   const handleAddMaterial = () => {
     setMaterials((prev) => [
